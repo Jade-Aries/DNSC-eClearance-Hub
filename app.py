@@ -27,6 +27,7 @@ from werkzeug.security import (
     generate_password_hash
 )
 
+import database
 from database import get_connection
 from clearance_workflow import evaluate_student_clearance
 from hub_api_client import HubAPIClient as _DefaultHubAPIClient
@@ -154,7 +155,7 @@ def _build_role_notifications():
         conn = None
         cur = None
         try:
-            conn = get_connection()
+            conn = database.get_connection()
             cur = conn.cursor()
 
             cur.execute("SELECT id, office_name FROM offices ORDER BY id")
@@ -337,7 +338,7 @@ def _build_role_notifications():
         conn = None
         cur = None
         try:
-            conn = get_connection()
+            conn = database.get_connection()
             cur = conn.cursor()
 
             cur.execute("SELECT office_name FROM offices WHERE id = %s", (office_id,))
@@ -471,7 +472,7 @@ def _build_role_notifications():
     conn = None
     cur = None
     try:
-        conn = get_connection()
+        conn = database.get_connection()
         cur = conn.cursor()
 
         cur.execute("SELECT COUNT(*) FROM offices")
