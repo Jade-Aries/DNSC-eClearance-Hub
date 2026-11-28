@@ -5,6 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | DNSC e-Clearance Hub</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+        .portal-welcome-hero {
+            background: #ffffff;
+            border: 1px solid #d9e5de;
+            border-radius: 14px;
+            padding: 24px 28px;
+            margin: 16px 0 20px;
+            box-shadow: 0 2px 10px rgba(18, 61, 46, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .portal-welcome-eyebrow {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #111827;
+            margin-bottom: 6px;
+        }
+        .portal-welcome-title {
+            margin: 0 0 6px;
+            font-size: 1.65rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #111827;
+        }
+        .portal-welcome-sub {
+            margin: 0;
+            font-size: 0.96rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+        .portal-welcome-pill {
+            background: #e6f4ee;
+            color: #087a55;
+            border: 1px solid #c6e6d8;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+</style>
 </head>
 <body class="admin-layout-body">
     {% include "partials/admin_sidebar.html" %}
@@ -35,12 +82,14 @@
                         {% endif %}
                     {% endwith %}
 
-            <section class="admin-page-heading">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            {% set admin_first = (admin_first_name if admin_first_name else (username.split('_')[0].capitalize() if username and not username.replace('-', '').isdigit() else 'Administrator')) %}
+            <section class="portal-welcome-hero" aria-label="Admin welcome">
                 <div>
-                    <h1>DNSC e-Clearance Hub Administration</h1>
-                    <p>Welcome, {{ username }}. Manage clearance operations and records.</p>
+                    <div class="portal-welcome-eyebrow">Admin Portal</div>
+                    <h1 class="portal-welcome-title">Welcome back, {{ admin_first }}!</h1>
+                    <p class="portal-welcome-sub">Manage clearance operations, participating offices, users, and system records below.</p>
                 </div>
+                <span class="portal-welcome-pill">Role: Administrator</span>
             </section>
 
             <section class="admin-kpi-grid" aria-label="Clearance summary">

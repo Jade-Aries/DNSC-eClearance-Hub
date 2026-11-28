@@ -742,6 +742,7 @@ def admin_dashboard():
 
     return render_template(
         "admin_dashboard.html",
+        admin_first_name=_resolve_user_first_name(session.get("user_id"), session.get("username"), fallback="Administrator"),
         username=session.get("username"),
         office_count=len(offices),
         total_holds=total_holds,
@@ -1080,8 +1081,8 @@ def submit_clearance():
 # STAFF DASHBOARD
 # =========================
 
-def _resolve_staff_first_name(user_id, username):
-    """Return the staff member's first name, or a readable display name if unset."""
+def _resolve_user_first_name(user_id, username, fallback="Admin"):
+    """Return the user's first name from app_users, or a readable display name if unset."""
     try:
         conn = get_connection()
         cur = conn.cursor()
@@ -1094,13 +1095,21 @@ def _resolve_staff_first_name(user_id, username):
     except Exception:
         pass
 
-    raw = (username or "Staff").strip()
-    for suffix in ("_staff", "_2", "_1"):
-        if raw.lower().endswith(suffix) and len(raw) > len(suffix):
-            raw = raw[: -len(suffix)]
-            break
-    parts = [p for p in raw.replace("_", " ").replace(".", " ").split() if p]
-    return parts[0].capitalize() if parts else "Staff"
+    raw = (username or "").strip()
+    if raw and not raw.replace("-", "").isdigit():
+        for suffix in ("_admin", "_staff", "_2", "_1"):
+            if raw.lower().endswith(suffix) and len(raw) > len(suffix):
+                raw = raw[: -len(suffix)]
+                break
+        parts = [p for p in raw.replace("_", " ").replace(".", " ").split() if p]
+        if parts and parts[0].lower() not in ("admin", "administrator"):
+            return parts[0].capitalize()
+    return fallback
+
+
+def _resolve_staff_first_name(user_id, username):
+    """Return the staff member's first name, or a readable display name if unset."""
+    return _resolve_user_first_name(user_id, username, fallback="Staff")
 
 
 @app.route("/staff/dashboard")

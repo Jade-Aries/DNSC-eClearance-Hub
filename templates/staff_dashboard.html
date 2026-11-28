@@ -229,6 +229,51 @@
             font-weight: 700;
         }
 
+            .portal-welcome-hero {
+            background: #ffffff;
+            border: 1px solid #d9e5de;
+            border-radius: 14px;
+            padding: 24px 28px;
+            margin: 16px 0 20px;
+            box-shadow: 0 2px 10px rgba(18, 61, 46, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .portal-welcome-eyebrow {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #111827;
+            margin-bottom: 6px;
+        }
+        .portal-welcome-title {
+            margin: 0 0 6px;
+            font-size: 1.65rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #111827;
+        }
+        .portal-welcome-sub {
+            margin: 0;
+            font-size: 0.96rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+        .portal-welcome-pill {
+            background: #e6f4ee;
+            color: #087a55;
+            border: 1px solid #c6e6d8;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
     </style>
 </head>
 <body>
@@ -277,11 +322,11 @@
         {% endwith %}
 
         <!-- DASHBOARD HEADER -->
-        <section class="staff-header">
+        <section class="portal-welcome-hero" aria-label="Office staff welcome">
             <div>
-                <h1>Office Staff Dashboard</h1>
-                <div class="staff-welcome-badge">Office Staff Portal</div>
-                <p class="staff-welcome-sub">Welcome back, <strong>{{ staff_first_name }}</strong>. Review and update student clearance records for your unit.</p>
+                <div class="portal-welcome-eyebrow">Office Staff Portal</div>
+                <h1 class="portal-welcome-title">Welcome back, {{ staff_first_name }}!</h1>
+                <p class="portal-welcome-sub">Review and update student clearance records for your unit below.</p>
                 {% if office_name == "Registrar" %}
                     <div class="registrar-exports">
                         <span style="font-size:0.85rem; font-weight:600; color:var(--dnsc-muted);">Export Master Report:</span>
@@ -291,7 +336,7 @@
                     </div>
                 {% endif %}
             </div>
-            <div class="office-label">Office: {{ office_name }}</div>
+            <span class="portal-welcome-pill">Office: {{ office_name }}</span>
         </section>
 
         <!-- CLEARANCE STATISTICS -->
