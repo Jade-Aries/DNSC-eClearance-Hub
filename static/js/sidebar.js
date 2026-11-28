@@ -108,13 +108,28 @@
     };
 
 
-    // Notification bell toggle & mark-read handler across all topbars
+    // Notification bell toggle, mark-read, close, and detail view handler
     document.querySelectorAll(".topbar-notif-wrap").forEach((wrap) => {
         const btn = wrap.querySelector(".topbar-notif-btn");
         const popover = wrap.querySelector(".topbar-notif-popover");
         const badge = wrap.querySelector(".topbar-notif-badge");
         const clearBtn = wrap.querySelector(".topbar-notif-clear");
+        const closeBtn = wrap.querySelector(".topbar-notif-close");
+        const listEl = wrap.querySelector(".topbar-notif-list");
+        const detailEl = wrap.querySelector(".topbar-notif-detail");
+        const backBtn = wrap.querySelector(".notif-back-btn");
         if (!btn || !popover) return;
+
+        const showListView = () => {
+            if (listEl) listEl.hidden = false;
+            if (detailEl) detailEl.hidden = true;
+        };
+
+        const closePopover = () => {
+            popover.setAttribute("hidden", "");
+            btn.setAttribute("aria-expanded", "false");
+            showListView();
+        };
 
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -126,21 +141,66 @@
                 b.setAttribute("aria-expanded", "false");
             });
             if (!isOpen) {
+                showListView();
                 popover.removeAttribute("hidden");
                 btn.setAttribute("aria-expanded", "true");
             }
+        });
+
+        popover.addEventListener("click", (e) => {
+            e.stopPropagation();
         });
 
         clearBtn?.addEventListener("click", () => {
             badge?.classList.add("is-read");
             wrap.querySelectorAll(".topbar-notif-list li").forEach((li) => li.classList.add("is-read"));
         });
+
+        closeBtn?.addEventListener("click", () => {
+            closePopover();
+        });
+
+        wrap.querySelectorAll(".notif-view-link").forEach((link) => {
+            link.addEventListener("click", (e) => {
+                const item = link.closest("li");
+                if (!item || !detailEl || !listEl) return;
+                e.preventDefault();
+                item.classList.add("is-read");
+                const titleNode = detailEl.querySelector(".notif-detail-title");
+                const timeNode = detailEl.querySelector(".notif-detail-time");
+                const bodyNode = detailEl.querySelector(".notif-detail-body");
+                if (titleNode) titleNode.textContent = item.dataset.notifTitle || "Notification";
+                if (timeNode) timeNode.textContent = item.dataset.notifTime || "";
+                if (bodyNode) bodyNode.textContent = item.dataset.notifDetail || "";
+                listEl.hidden = true;
+                detailEl.hidden = false;
+            });
+        });
+
+        backBtn?.addEventListener("click", () => {
+            showListView();
+        });
     });
 
     document.addEventListener("click", (e) => {
         if (!e.target.closest(".topbar-notif-wrap")) {
-            document.querySelectorAll(".topbar-notif-popover").forEach((p) => p.setAttribute("hidden", ""));
-            document.querySelectorAll(".topbar-notif-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+            document.querySelectorAll(".topbar-notif-popover").forEach((p) => {
+                p.setAttribute("hidden", "");
+            });
+            document.querySelectorAll(".topbar-notif-btn").forEach((b) => {
+                b.setAttribute("aria-expanded", "false");
+            });
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            document.querySelectorAll(".topbar-notif-popover").forEach((p) => {
+                p.setAttribute("hidden", "");
+            });
+            document.querySelectorAll(".topbar-notif-btn").forEach((b) => {
+                b.setAttribute("aria-expanded", "false");
+            });
         }
     });
 

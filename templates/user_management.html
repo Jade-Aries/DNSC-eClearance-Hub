@@ -178,29 +178,47 @@
         <div class="topbar-notif-wrap">
             <button type="button" class="topbar-notif-btn" aria-label="Notifications" aria-expanded="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                <span class="topbar-notif-badge" aria-hidden="true">2</span>
+                <span class="topbar-notif-badge" aria-hidden="true">4</span>
             </button>
             <div class="topbar-notif-popover" role="region" aria-label="Notifications panel" hidden>
                 <div class="topbar-notif-header">
                     <strong>Notifications</strong>
-                    <button type="button" class="topbar-notif-clear">Mark read</button>
+                    <div class="topbar-notif-actions">
+                        <button type="button" class="topbar-notif-action topbar-notif-clear" title="Mark all as read" aria-label="Mark all as read">&#10003;</button>
+                        <button type="button" class="topbar-notif-action topbar-notif-close" title="Close notifications" aria-label="Close notifications">&times;</button>
+                    </div>
                 </div>
                 <ul class="topbar-notif-list">
-                    <li>
-                        <span class="notif-dot"></span>
-                        <div>
-                            <p>Clearance workflow is active and synced across offices.</p>
-                            <small>Just now</small>
-                        </div>
+                    <li data-notif-title="Clearance status update" data-notif-time="Just now" data-notif-detail="Participating offices are active and reviewing student clearance submissions in DNSC e-Clearance Hub.">
+                        <p class="notif-title">Clearance status update</p>
+                        <small class="notif-time">Just now</small>
+                        <div class="notif-row-bottom"><a href="#" class="notif-view-link">View full notification</a></div>
                     </li>
-                    <li>
-                        <span class="notif-dot"></span>
-                        <div>
-                            <p>Check your dashboard for PENDING, CLEARED, or HOLD updates.</p>
-                            <small>Today</small>
-                        </div>
+                    <li data-notif-title="Pending &amp; HOLD record check" data-notif-time="2 hours ago" data-notif-detail="Review any PENDING or ON HOLD office items early so sign-offs stay ahead of your clearance deadline.">
+                        <p class="notif-title">Pending &amp; HOLD record check</p>
+                        <small class="notif-time">2 hours ago</small>
+                        <div class="notif-row-bottom"><a href="#" class="notif-view-link">View full notification</a></div>
+                    </li>
+                    <li data-notif-title="Office records synchronized" data-notif-time="Yesterday" data-notif-detail="Student clearance records across Registrar, Library, Accounting, and Student Affairs are synced.">
+                        <p class="notif-title">Office records synchronized</p>
+                        <small class="notif-time">Yesterday</small>
+                        <div class="notif-row-bottom"><a href="#" class="notif-view-link">View full notification</a></div>
+                    </li>
+                    <li data-notif-title="Help &amp; technical support available" data-notif-time="2 days ago" data-notif-detail="Need help with login credentials, clearance slips, or office sign-offs? Open Help &amp; Support anytime.">
+                        <p class="notif-title">Help &amp; technical support available</p>
+                        <small class="notif-time">2 days ago</small>
+                        <div class="notif-row-bottom"><a href="{{ url_for('help_support') }}" class="notif-view-link">View full notification</a></div>
                     </li>
                 </ul>
+                <div class="topbar-notif-detail" hidden>
+                    <button type="button" class="notif-back-btn">&larr; Back to notifications</button>
+                    <p class="notif-detail-title"></p>
+                    <small class="notif-detail-time"></small>
+                    <p class="notif-detail-body"></p>
+                </div>
+                <div class="topbar-notif-footer">
+                    <a href="{{ url_for('help_support') }}" class="topbar-notif-see-all">See all</a>
+                </div>
             </div>
         </div>
             <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>

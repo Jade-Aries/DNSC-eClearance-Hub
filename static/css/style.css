@@ -3657,3 +3657,183 @@ body.admin-page-body .account-register-card button.account-create-button:hover {
 .topbar-notif-list li.is-read .notif-dot {
     background: #c5d3cc;
 }
+
+/* =========================================================
+   SCROLLABLE TOPBAR NOTIFICATION POPOVER (MATCHING INBOX)
+   ========================================================= */
+.topbar-notif-popover {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: -6px;
+    width: min(355px, calc(100vw - 20px));
+    background: #ffffff;
+    border: 1px solid #d5ded9;
+    border-radius: 10px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+    z-index: 1400;
+    overflow: visible;
+}
+
+.topbar-notif-popover::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    right: 17px;
+    width: 12px;
+    height: 12px;
+    background: #ffffff;
+    border-left: 1px solid #d5ded9;
+    border-top: 1px solid #d5ded9;
+    transform: rotate(45deg);
+}
+
+.topbar-notif-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+    border-radius: 10px 10px 0 0;
+}
+
+.topbar-notif-header strong {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.topbar-notif-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.topbar-notif-action {
+    background: transparent;
+    border: none;
+    color: #374151;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+
+.topbar-notif-action:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.topbar-notif-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 330px;
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+.topbar-notif-list li {
+    display: block;
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+}
+
+.topbar-notif-list li.is-read {
+    background: #f9fafb;
+}
+
+.topbar-notif-list li.is-read .notif-title {
+    color: #4b5563;
+    font-weight: 500;
+}
+
+.notif-title {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.38;
+}
+
+.notif-time {
+    display: block;
+    font-size: 12.5px;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.notif-row-bottom {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.notif-view-link {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #0e7490;
+    text-decoration: none;
+}
+
+.notif-view-link:hover {
+    text-decoration: underline;
+}
+
+.topbar-notif-detail {
+    padding: 14px 18px;
+    max-height: 330px;
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+.notif-back-btn {
+    background: none;
+    border: none;
+    padding: 0 0 8px;
+    color: #0e7490;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notif-detail-title {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.notif-detail-time {
+    display: block;
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+.notif-detail-body {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #374151;
+}
+
+.topbar-notif-footer {
+    border-top: 1px solid #e5e7eb;
+    padding: 11px 16px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 0 0 10px 10px;
+}
+
+.topbar-notif-see-all {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #0e7490;
+    text-decoration: none;
+}
+
+.topbar-notif-see-all:hover {
+    text-decoration: underline;
+}
