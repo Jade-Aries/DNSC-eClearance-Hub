@@ -37,9 +37,21 @@
                 {% for record in records %}
                     <tr data-status="{{ record.status }}">
                         <td>
-                            <strong>{{ record.student_id }}</strong>
-                            <span class="ui-subtext">{{ record.full_name }}</span>
-                        </td>
+                                        <div class="table-student-cell">
+                                            {% set _av = record.avatar_url or student_avatar_url(record.avatar_filename if record.avatar_filename is defined else None) %}
+                                            <span class="table-student-avatar" aria-hidden="true">
+                                                {% if _av %}
+                                                    <img src="{{ _av }}" alt="{{ record.full_name }}">
+                                                {% else %}
+                                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5"/></svg>
+                                                {% endif %}
+                                            </span>
+                                            <div class="table-student-meta">
+                                                <strong>{{ record.student_id }}</strong>
+                                                <span class="ui-subtext">{{ record.full_name }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
                         <td><strong>{{ record.office_name }}</strong></td>
                         <td>
                             {% if record.status == "CLEARED" %}

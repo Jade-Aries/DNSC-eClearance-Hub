@@ -1386,6 +1386,21 @@ def audit_logs():
 # STUDENT DASHBOARD
 # =========================
 
+
+
+def resolve_student_avatar_url(avatar_filename: str | None) -> str | None:
+    cleaned = (avatar_filename or "").strip()
+    if not cleaned:
+        return None
+    safe_name = Path(cleaned).name
+    if safe_name != cleaned or safe_name in ("", ".", ".."):
+        return None
+    rel_path = f"uploads/avatars/{safe_name}"
+    static_root = Path(app.static_folder or "static")
+    if (static_root / rel_path).is_file():
+        return url_for("static", filename=rel_path)
+    return None
+
 def _is_valid_avatar_bytes(header: bytes, ext: str) -> bool:
     if ext == "png":
         return header.startswith(b"\x89PNG\r\n\x1a\n")
@@ -1394,6 +1409,9 @@ def _is_valid_avatar_bytes(header: bytes, ext: str) -> bool:
     if ext == "webp":
         return len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP"
     return False
+
+
+app.jinja_env.globals["student_avatar_url"] = resolve_student_avatar_url
 
 
 @app.route("/student/profile", methods=["GET", "POST"])

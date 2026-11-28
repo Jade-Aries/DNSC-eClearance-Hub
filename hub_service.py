@@ -1,3 +1,4 @@
+from pathlib import Path
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -12,6 +13,21 @@ from normalization import (
 
 CLEARANCE_SUBMISSION_WORKING_DAYS = 5
 
+
+
+
+def _resolve_avatar_url(avatar_filename: str | None) -> str | None:
+    cleaned = (avatar_filename or "").strip()
+    if not cleaned:
+        return None
+    safe_name = Path(cleaned).name
+    if safe_name != cleaned or safe_name in ("", ".", ".."):
+        return None
+    rel_path = f"uploads/avatars/{safe_name}"
+    static_dir = Path(__file__).resolve().parent / "static"
+    if (static_dir / rel_path).is_file():
+        return f"/static/{rel_path}"
+    return None
 
 class HubService:
     """Direct in-process service layer for web routes (eliminates self-HTTP loopback calls)."""
@@ -62,7 +78,7 @@ class HubService:
                         like_val = f"%{search}%"
                         cur.execute(
                             """
-                            SELECT student_id, full_name, program, year_level, email, student_status
+                            SELECT student_id, full_name, program, year_level, email, student_status, avatar_filename
                             FROM students
                             WHERE student_id ILIKE %s OR full_name ILIKE %s
                             ORDER BY student_id
@@ -73,7 +89,7 @@ class HubService:
                     else:
                         cur.execute(
                             """
-                            SELECT student_id, full_name, program, year_level, email, student_status
+                            SELECT student_id, full_name, program, year_level, email, student_status, avatar_filename
                             FROM students
                             ORDER BY student_id
                             LIMIT %s OFFSET %s
@@ -91,6 +107,8 @@ class HubService:
                         "year_level": r[3],
                         "email": r[4],
                         "student_status": r[5],
+                        "avatar_filename": r[6] if len(r) > 6 else None,
+                        "avatar_url": _resolve_avatar_url(r[6] if len(r) > 6 else None),
                     }
                     for r in rows
                 ],
@@ -105,7 +123,7 @@ class HubService:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
-                        SELECT student_id, full_name, program, year_level, email, student_status
+                        SELECT student_id, full_name, program, year_level, email, student_status, avatar_filename
                         FROM students
                         WHERE student_id = %s
                         """,
@@ -123,6 +141,8 @@ class HubService:
                     "year_level": row[3],
                     "email": row[4],
                     "student_status": row[5],
+                    "avatar_filename": row[6] if len(row) > 6 else None,
+                    "avatar_url": _resolve_avatar_url(row[6] if len(row) > 6 else None),
                 },
             }
         except Exception:
@@ -136,7 +156,7 @@ class HubService:
                         cur.execute(
                             """
                             SELECT cr.id, cr.student_id, s.full_name, s.program, s.year_level,
-                                   cr.office_id, o.office_name, cr.status, cr.reason, cr.updated_at
+                                   cr.office_id, o.office_name, cr.status, cr.reason, cr.updated_at, s.avatar_filename
                             FROM clearance_records cr
                             JOIN students s ON s.student_id = cr.student_id
                             JOIN offices o ON o.id = cr.office_id
@@ -149,7 +169,7 @@ class HubService:
                         cur.execute(
                             """
                             SELECT cr.id, cr.student_id, s.full_name, s.program, s.year_level,
-                                   cr.office_id, o.office_name, cr.status, cr.reason, cr.updated_at
+                                   cr.office_id, o.office_name, cr.status, cr.reason, cr.updated_at, s.avatar_filename
                             FROM clearance_records cr
                             JOIN students s ON s.student_id = cr.student_id
                             JOIN offices o ON o.id = cr.office_id
