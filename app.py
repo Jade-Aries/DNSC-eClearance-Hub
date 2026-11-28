@@ -104,7 +104,11 @@ def _format_notif_timestamp(raw_value):
 def _build_role_notifications():
     role = (session.get("role") or "").strip().lower()
     user_id = session.get("user_id")
-    student_id = normalize_student_id(session.get("student_id") or "")
+    raw_student_id = str(session.get("student_id") or "").strip()
+    try:
+        student_id = normalize_student_id(raw_student_id) if raw_student_id else ""
+    except ValueError:
+        student_id = raw_student_id.upper()
     office_id = session.get("office_id")
 
     if role == "student":
