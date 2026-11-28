@@ -3179,6 +3179,7 @@ body {
     position: relative;
     display: flex;
     align-items: center;
+    width: 100%;
 }
 
 .password-input-wrap input {
@@ -3186,36 +3187,40 @@ body {
     padding-right: 44px !important;
 }
 
-.password-toggle-btn {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--dnsc-muted, #52665c);
+.password-input-wrap button.password-toggle-btn,
+.password-input-wrap button.password-toggle-btn:hover,
+.password-input-wrap button.password-toggle-btn:active,
+.password-input-wrap button.password-toggle-btn:focus {
+    position: absolute !important;
+    right: 10px !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #52665c !important;
     cursor: pointer;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition: none !important;
+    animation: none !important;
 }
 
-.password-toggle-btn:hover {
-    color: var(--dnsc-green, #087a55);
-    background: rgba(8, 122, 85, 0.08);
+.password-input-wrap button.password-toggle-btn:focus-visible {
+    outline: 2px solid #087a55 !important;
+    outline-offset: 2px;
+    border-radius: 6px;
 }
 
-.password-toggle-btn:focus-visible {
-    outline: 2px solid var(--dnsc-green, #087a55);
-    outline-offset: 1px;
-}
-
-.password-toggle-btn svg {
+.password-input-wrap button.password-toggle-btn svg {
     width: 19px;
     height: 19px;
     stroke: currentColor;
@@ -3223,8 +3228,9 @@ body {
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    pointer-events: none;
 }
 
-.password-toggle-btn svg[hidden] {
-    display: none;
+.password-input-wrap button.password-toggle-btn svg[hidden] {
+    display: none !important;
 }
