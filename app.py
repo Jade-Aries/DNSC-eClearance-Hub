@@ -596,6 +596,7 @@ def login():
         conn = get_connection()
         cur = conn.cursor()
 
+        normalized_login = normalize_student_id(login_value)
         cur.execute("""
             SELECT
                 id,
@@ -606,8 +607,11 @@ def login():
                 office_id
             FROM app_users
             WHERE role = 'student'
-            AND student_id = %s
-        """, (login_value,))
+            AND (
+                UPPER(TRIM(COALESCE(student_id, ''))) = %s
+                OR LOWER(username) = LOWER(%s)
+            )
+        """, (normalized_login, login_value))
 
         user = cur.fetchone()
 
