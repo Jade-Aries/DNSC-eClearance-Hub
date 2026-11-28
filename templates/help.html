@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help &amp; Support | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .help-shell {
+            max-width: 780px;
+            margin: 36px auto;
+            padding: 0 18px;
+        }
+        .help-card {
+            background: #ffffff;
+            border: 1px solid var(--dnsc-border);
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: var(--dnsc-shadow);
+        }
+        .help-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--dnsc-border);
+        }
+        .help-header img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+        }
+        .help-header h1 {
+            margin: 0 0 4px;
+            font-size: 1.45rem;
+            color: var(--dnsc-forest);
+        }
+        .help-header p {
+            margin: 0;
+            color: var(--dnsc-muted);
+            font-size: 0.92rem;
+        }
+        .help-section {
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #eef2ef;
+        }
+        .help-section:last-of-type {
+            border-bottom: none;
+            margin-bottom: 10px;
+            padding-bottom: 4px;
+        }
+        .help-section h2 {
+            margin: 0 0 8px;
+            font-size: 1.05rem;
+            color: var(--dnsc-forest);
+        }
+        .help-section p,
+        .help-section li {
+            color: var(--dnsc-ink);
+            font-size: 0.94rem;
+            line-height: 1.6;
+        }
+        .help-section ul {
+            margin: 6px 0 0;
+            padding-left: 20px;
+        }
+        .help-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--dnsc-border);
+        }
+    </style>
+</head>
+<body>
+    <main class="help-shell">
+        <div class="help-card">
+            <header class="help-header">
+                <img src="{{ url_for('static', filename='images/dnsc-seal.png') }}" alt="DNSC seal">
+                <div>
+                    <h1>Help &amp; Technical Support</h1>
+                    <p>DNSC e-Clearance Hub &bull; Davao del Norte State College</p>
+                </div>
+            </header>
+
+            <section class="help-section">
+                <h2>1. How to Sign In</h2>
+                <ul>
+                    <li><strong>Students:</strong> Enter your official <strong>Student ID</strong> (e.g., <code>2023-01234</code>) or registered username and password.</li>
+                    <li><strong>Office Staff &amp; Administrators:</strong> Enter your assigned staff or administrator username and password.</li>
+                </ul>
+            </section>
+
+            <section class="help-section">
+                <h2>2. Forgot Password or Account Not Found</h2>
+                <p>
+                    Self-service password resets are disabled to protect student and office records. If you forgot your password or do not have an active account yet, visit or contact the <strong>System Administrator / Institute of Computing Support Desk</strong> with your valid DNSC ID for credential assistance.
+                </p>
+            </section>
+
+            <section class="help-section">
+                <h2>3. Resolving a Clearance HOLD</h2>
+                <p>
+                    If an office marks your clearance status as <strong>HOLD</strong>, check the reason displayed on your Student Dashboard and coordinate directly with that office (<strong>Registrar</strong>, <strong>Library</strong>, <strong>Accounting</strong>, or <strong>Student Affairs</strong>) to settle the requirement.
+                </p>
+            </section>
+
+            <div class="help-actions">
+                <a href="/" class="ui-btn ui-btn-outline">&larr; Back to Home</a>
+                <a href="{{ url_for('login') }}" class="ui-btn ui-btn-primary">Return to Sign In</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

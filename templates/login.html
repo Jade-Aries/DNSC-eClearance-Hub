@@ -6,16 +6,6 @@
     <title>Sign In | DNSC e-Clearance Hub</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
-        .login-helper-note {
-            margin-top: 14px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            background: #f4f8f6;
-            border: 1px solid var(--dnsc-border);
-            font-size: 0.85rem;
-            color: var(--dnsc-muted);
-            line-height: 1.45;
-        }
         .dnsc-login-links {
             justify-content: space-between;
             align-items: center;
@@ -98,12 +88,9 @@
 
                 <button type="submit" class="dnsc-login-button">Sign in</button>
 
-                <p class="login-helper-note">
-                    Students may sign in with their Student ID or registered username. Contact the System Administrator if you need a password reset.
-                </p>
-
                 <div class="dnsc-login-links">
                     <a href="/">&larr; Back to Home</a>
+                    <a href="{{ url_for('help_support') }}">Help / Support</a>
                 </div>
             </form>
         </section>

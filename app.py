@@ -570,6 +570,11 @@ def home():
 # LOGIN
 # =========================
 
+@app.route("/help")
+def help_support():
+    return render_template("help.html")
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
