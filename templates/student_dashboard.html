@@ -314,7 +314,7 @@
 
         <section class="dashboard-welcome">
             <h1>Student Dashboard</h1>
-            <p>Welcome, {{ username }}! Track your office clearances and verification slip below.</p>
+            <p>Welcome, {{ (student.full_name.split()[0] if student and student.full_name and student.full_name.strip() else username) }}! Track your office clearances and verification slip below.</p>
         </section>
 
         <!-- SUMMARY ROW: STUDENT INFO + CLEARANCE DEADLINE -->
