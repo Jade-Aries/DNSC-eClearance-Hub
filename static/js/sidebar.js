@@ -107,108 +107,112 @@
         }
     };
 
-
-    // Notification bell toggle, mark-read, close, and detail view handler
-    document.querySelectorAll(".topbar-notif-wrap").forEach((wrap) => {
-        const btn = wrap.querySelector(".topbar-notif-btn");
-        const popover = wrap.querySelector(".topbar-notif-popover");
-        const badge = wrap.querySelector(".topbar-notif-badge");
-        const clearBtn = wrap.querySelector(".topbar-notif-clear");
-        const closeBtn = wrap.querySelector(".topbar-notif-close");
-        const listEl = wrap.querySelector(".topbar-notif-list");
-        const detailEl = wrap.querySelector(".topbar-notif-detail");
-        const backBtn = wrap.querySelector(".notif-back-btn");
-        if (!btn || !popover) return;
-
-        const showListView = () => {
-            if (listEl) listEl.hidden = false;
-            if (detailEl) detailEl.hidden = true;
-        };
-
-        const closePopover = () => {
-            popover.setAttribute("hidden", "");
-            btn.setAttribute("aria-expanded", "false");
-            showListView();
-        };
-
-        if (btn.dataset.notifBound === "1") return;
-        btn.dataset.notifBound = "1";
-        btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const isOpen = !popover.hasAttribute("hidden");
+    const initNotifications = () => {
+        const closeAllPopovers = () => {
             document.querySelectorAll(".topbar-notif-popover").forEach((p) => {
                 p.setAttribute("hidden", "");
+                p.classList.remove("is-open");
+                const listEl = p.querySelector(".topbar-notif-list");
+                const detailEl = p.querySelector(".topbar-notif-detail");
+                if (listEl) listEl.hidden = false;
+                if (detailEl) detailEl.hidden = true;
             });
             document.querySelectorAll(".topbar-notif-btn").forEach((b) => {
                 b.setAttribute("aria-expanded", "false");
             });
-            if (!isOpen) {
-                showListView();
-                popover.removeAttribute("hidden");
-                btn.setAttribute("aria-expanded", "true");
-            }
-        });
+        };
 
-        popover.addEventListener("click", (e) => {
-            e.stopPropagation();
-        });
+        document.querySelectorAll(".topbar-notif-wrap").forEach((wrap) => {
+            const btn = wrap.querySelector(".topbar-notif-btn");
+            const popover = wrap.querySelector(".topbar-notif-popover");
+            const badge = wrap.querySelector(".topbar-notif-badge");
+            const clearBtn = wrap.querySelector(".topbar-notif-clear");
+            const closeBtn = wrap.querySelector(".topbar-notif-close");
+            const listEl = wrap.querySelector(".topbar-notif-list");
+            const detailEl = wrap.querySelector(".topbar-notif-detail");
+            const backBtn = wrap.querySelector(".notif-back-btn");
+            if (!btn || !popover || btn.dataset.notifBound === "1") return;
+            btn.dataset.notifBound = "1";
 
-        clearBtn?.addEventListener("click", () => {
-            badge?.classList.add("is-read");
-            wrap.querySelectorAll(".topbar-notif-list li").forEach((li) => li.classList.add("is-read"));
-        });
+            const showListView = () => {
+                if (listEl) listEl.hidden = false;
+                if (detailEl) detailEl.hidden = true;
+            };
 
-        closeBtn?.addEventListener("click", () => {
-            closePopover();
-        });
-
-        wrap.querySelectorAll(".notif-view-link").forEach((link) => {
-            link.addEventListener("click", (e) => {
-                const item = link.closest("li");
-                if (!item || !detailEl || !listEl) return;
+            btn.addEventListener("click", (e) => {
                 e.preventDefault();
-                item.classList.add("is-read");
-                const titleNode = detailEl.querySelector(".notif-detail-title");
-                const timeNode = detailEl.querySelector(".notif-detail-time");
-                const bodyNode = detailEl.querySelector(".notif-detail-body");
-                if (titleNode) titleNode.textContent = item.dataset.notifTitle || "Notification";
-                if (timeNode) timeNode.textContent = item.dataset.notifTime || "";
-                if (bodyNode) bodyNode.textContent = item.dataset.notifDetail || "";
-                listEl.hidden = true;
-                detailEl.hidden = false;
+                e.stopPropagation();
+                const isOpen = !popover.hasAttribute("hidden");
+                closeAllPopovers();
+                if (!isOpen) {
+                    showListView();
+                    popover.removeAttribute("hidden");
+                    popover.classList.add("is-open");
+                    btn.setAttribute("aria-expanded", "true");
+                }
+            });
+
+            popover.addEventListener("click", (e) => {
+                e.stopPropagation();
+            });
+
+            clearBtn?.addEventListener("click", (e) => {
+                e.preventDefault();
+                badge?.classList.add("is-read");
+                wrap.querySelectorAll(".topbar-notif-list li").forEach((li) => li.classList.add("is-read"));
+            });
+
+            closeBtn?.addEventListener("click", (e) => {
+                e.preventDefault();
+                closeAllPopovers();
+            });
+
+            wrap.querySelectorAll(".notif-view-link").forEach((link) => {
+                link.addEventListener("click", (e) => {
+                    const item = link.closest("li");
+                    if (!item || !detailEl || !listEl) return;
+                    e.preventDefault();
+                    item.classList.add("is-read");
+                    const titleNode = detailEl.querySelector(".notif-detail-title");
+                    const timeNode = detailEl.querySelector(".notif-detail-time");
+                    const bodyNode = detailEl.querySelector(".notif-detail-body");
+                    if (titleNode) titleNode.textContent = item.dataset.notifTitle || "Notification";
+                    if (timeNode) timeNode.textContent = item.dataset.notifTime || "";
+                    if (bodyNode) bodyNode.textContent = item.dataset.notifDetail || "";
+                    listEl.hidden = true;
+                    detailEl.hidden = false;
+                });
+            });
+
+            backBtn?.addEventListener("click", (e) => {
+                e.preventDefault();
+                showListView();
             });
         });
 
-        backBtn?.addEventListener("click", () => {
-            showListView();
-        });
-    });
-
-    document.addEventListener("click", (e) => {
-        if (!e.target.closest(".topbar-notif-wrap")) {
-            document.querySelectorAll(".topbar-notif-popover").forEach((p) => {
-                p.setAttribute("hidden", "");
+        if (!document.body.dataset.notifDocBound) {
+            document.body.dataset.notifDocBound = "1";
+            document.addEventListener("click", (e) => {
+                if (!e.target.closest(".topbar-notif-wrap")) {
+                    closeAllPopovers();
+                }
             });
-            document.querySelectorAll(".topbar-notif-btn").forEach((b) => {
-                b.setAttribute("aria-expanded", "false");
-            });
-        }
-    });
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-            document.querySelectorAll(".topbar-notif-popover").forEach((p) => {
-                p.setAttribute("hidden", "");
-            });
-            document.querySelectorAll(".topbar-notif-btn").forEach((b) => {
-                b.setAttribute("aria-expanded", "false");
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    closeAllPopovers();
+                }
             });
         }
-    });
+    };
+
+    const onReady = () => {
+        initSidebar();
+        initNotifications();
+    };
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initSidebar, { once: true });
+        document.addEventListener("DOMContentLoaded", onReady, { once: true });
     } else {
-        initSidebar();
+        onReady();
     }
 })();
