@@ -131,6 +131,8 @@
             showListView();
         };
 
+        if (btn.dataset.notifBound === "1") return;
+        btn.dataset.notifBound = "1";
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
             const isOpen = !popover.hasAttribute("hidden");

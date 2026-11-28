@@ -3837,3 +3837,70 @@ body.admin-page-body .account-register-card button.account-create-button:hover {
 .topbar-notif-see-all:hover {
     text-decoration: underline;
 }
+
+/* =========================================================
+   NOTIFICATION BELL POLISH & POPOVER VISIBILITY FIX
+   ========================================================= */
+.app-topbar .topbar-notif-wrap {
+    position: relative !important;
+    margin-left: auto !important;
+    margin-right: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+.app-topbar .topbar-user {
+    margin-left: 0 !important;
+}
+
+.app-topbar button.topbar-notif-btn {
+    position: relative !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 999px !important;
+    border: 1px solid #d1dbd6 !important;
+    background: #ffffff !important;
+    color: #1f2937 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+}
+
+.app-topbar button.topbar-notif-btn:hover {
+    background: #f3f6f4 !important;
+    border-color: #9fb2a8 !important;
+}
+
+.app-topbar button.topbar-notif-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: none !important;
+    stroke: #1f2937 !important;
+    stroke-width: 2 !important;
+}
+
+.app-topbar .topbar-notif-badge {
+    position: absolute !important;
+    top: -4px !important;
+    right: -3px !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 4px !important;
+    border-radius: 999px !important;
+    background: #0f766e !important;
+    color: #ffffff !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    line-height: 18px !important;
+    text-align: center !important;
+}
+
+.app-topbar .topbar-notif-popover[hidden],
+.app-topbar .topbar-notif-list[hidden],
+.app-topbar .topbar-notif-detail[hidden] {
+    display: none !important;
+}
