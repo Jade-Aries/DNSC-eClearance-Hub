@@ -108,157 +108,154 @@
     };
 
     const initNotifications = () => {
-        const closeAllPopovers = () => {
-            document.querySelectorAll(".topbar-notif-popover").forEach((p) => {
-                p.setAttribute("hidden", "");
-                p.classList.remove("is-open");
-                const listEl = p.querySelector(".topbar-notif-list");
-                const detailEl = p.querySelector(".topbar-notif-detail");
-                if (listEl) listEl.hidden = false;
-                if (detailEl) detailEl.hidden = true;
-                if (allEl) allEl.hidden = true;
-            });
-            document.querySelectorAll(".topbar-notif-btn").forEach((b) => {
-                b.setAttribute("aria-expanded", "false");
-            });
+        if (document.documentElement.dataset.notifDelegated === "1") return;
+        document.documentElement.dataset.notifDelegated = "1";
+
+        const ensureAllContainer = (wrap, detailEl) => {
+            let allEl = wrap.querySelector(".topbar-notif-all");
+            if (!allEl && detailEl?.parentNode) {
+                allEl = document.createElement("div");
+                allEl.className = "topbar-notif-all";
+                allEl.hidden = true;
+                detailEl.parentNode.insertBefore(allEl, detailEl.nextSibling);
+            }
+            return allEl;
         };
 
-        document.querySelectorAll(".topbar-notif-wrap").forEach((wrap) => {
-            const btn = wrap.querySelector(".topbar-notif-btn");
-            const popover = wrap.querySelector(".topbar-notif-popover");
-            const badge = wrap.querySelector(".topbar-notif-badge");
-            const clearBtn = wrap.querySelector(".topbar-notif-clear");
-            const closeBtn = wrap.querySelector(".topbar-notif-close");
+        const showListView = (wrap) => {
             const listEl = wrap.querySelector(".topbar-notif-list");
             const detailEl = wrap.querySelector(".topbar-notif-detail");
-            const backBtn = wrap.querySelector(".notif-back-btn");
-            if (!btn || !popover || btn.dataset.notifBound === "1") return;
-            btn.dataset.notifBound = "1";
-
-            const seeAllLink = wrap.querySelector(".topbar-notif-see-all");
-        let allEl = wrap.querySelector(".topbar-notif-all");
-        if (!allEl && detailEl?.parentNode) {
-            allEl = document.createElement("div");
-            allEl.className = "topbar-notif-all";
-            allEl.hidden = true;
-            detailEl.parentNode.insertBefore(allEl, detailEl.nextSibling);
-        }
-
-        const showListView = () => {
+            const allEl = wrap.querySelector(".topbar-notif-all");
             if (listEl) listEl.hidden = false;
             if (detailEl) detailEl.hidden = true;
-                if (allEl) allEl.hidden = true;
             if (allEl) allEl.hidden = true;
         };
 
-        const renderAllNotifications = () => {
-            if (!allEl || !listEl) return;
-            const items = Array.from(listEl.querySelectorAll("li"));
-            allEl.innerHTML =
-                '<button type="button" class="notif-back-btn notif-all-back">&larr; Back to recent</button>' +
-                items
-                    .map((li) => {
-                        const t = li.dataset.notifTitle || "Notification";
-                        const tm = li.dataset.notifTime || "";
-                        const d = li.dataset.notifDetail || "";
-                        return (
-                            '<div class="topbar-notif-all-item">' +
-                            '<p class="notif-detail-title"></p>' +
-                            '<small class="notif-detail-time"></small>' +
-                            '<p class="notif-detail-body"></p>' +
-                            "</div>"
-                        );
-                    })
-                    .join("");
-            const cards = allEl.querySelectorAll(".topbar-notif-all-item");
-            items.forEach((li, idx) => {
-                const card = cards[idx];
-                if (!card) return;
-                card.querySelector(".notif-detail-title").textContent = li.dataset.notifTitle || "Notification";
-                card.querySelector(".notif-detail-time").textContent = li.dataset.notifTime || "";
-                card.querySelector(".notif-detail-body").textContent = li.dataset.notifDetail || "";
-            });
-            allEl.querySelector(".notif-all-back")?.addEventListener("click", (e) => {
-                e.preventDefault();
-                showListView();
+        const closeAllPopovers = () => {
+            document.querySelectorAll(".topbar-notif-wrap").forEach((wrap) => {
+                const popover = wrap.querySelector(".topbar-notif-popover");
+                const btn = wrap.querySelector(".topbar-notif-btn");
+                if (popover) {
+                    popover.setAttribute("hidden", "");
+                    popover.classList.remove("is-open");
+                }
+                if (btn) btn.setAttribute("aria-expanded", "false");
+                showListView(wrap);
             });
         };
 
-        seeAllLink?.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (!allEl) return;
-            renderAllNotifications();
-            if (listEl) listEl.hidden = true;
-            if (detailEl) detailEl.hidden = true;
-                if (allEl) allEl.hidden = true;
-            allEl.hidden = false;
-        });
+        document.addEventListener("click", (e) => {
+            const target = e.target;
+            if (!(target instanceof Element)) return;
 
-            btn.addEventListener("click", (e) => {
+            const bellBtn = target.closest(".topbar-notif-btn");
+            if (bellBtn) {
                 e.preventDefault();
-                e.stopPropagation();
-                const isOpen = !popover.hasAttribute("hidden");
+                const wrap = bellBtn.closest(".topbar-notif-wrap");
+                const popover = wrap?.querySelector(".topbar-notif-popover");
+                if (!wrap || !popover) return;
+                const willOpen = popover.hasAttribute("hidden");
                 closeAllPopovers();
-                if (!isOpen) {
-                    showListView();
+                if (willOpen) {
+                    showListView(wrap);
                     popover.removeAttribute("hidden");
                     popover.classList.add("is-open");
-                    btn.setAttribute("aria-expanded", "true");
+                    bellBtn.setAttribute("aria-expanded", "true");
                 }
-            });
+                return;
+            }
 
-            popover.addEventListener("click", (e) => {
-                e.stopPropagation();
-            });
-
-            clearBtn?.addEventListener("click", (e) => {
+            const clearBtn = target.closest(".topbar-notif-clear");
+            if (clearBtn) {
                 e.preventDefault();
-                badge?.classList.add("is-read");
+                const wrap = clearBtn.closest(".topbar-notif-wrap");
+                if (!wrap) return;
+                wrap.querySelector(".topbar-notif-badge")?.classList.add("is-read");
                 wrap.querySelectorAll(".topbar-notif-list li").forEach((li) => li.classList.add("is-read"));
-            });
+                return;
+            }
 
-            closeBtn?.addEventListener("click", (e) => {
+            const closeBtn = target.closest(".topbar-notif-close");
+            if (closeBtn) {
                 e.preventDefault();
                 closeAllPopovers();
-            });
+                return;
+            }
 
-            wrap.querySelectorAll(".notif-view-link").forEach((link) => {
-                link.addEventListener("click", (e) => {
-                    const item = link.closest("li");
-                    if (!item || !detailEl || !listEl) return;
-                    e.preventDefault();
-                    item.classList.add("is-read");
-                    const titleNode = detailEl.querySelector(".notif-detail-title");
-                    const timeNode = detailEl.querySelector(".notif-detail-time");
-                    const bodyNode = detailEl.querySelector(".notif-detail-body");
-                    if (titleNode) titleNode.textContent = item.dataset.notifTitle || "Notification";
-                    if (timeNode) timeNode.textContent = item.dataset.notifTime || "";
-                    if (bodyNode) bodyNode.textContent = item.dataset.notifDetail || "";
-                    listEl.hidden = true;
-                    detailEl.hidden = false;
-                });
-            });
-
-            backBtn?.addEventListener("click", (e) => {
+            const viewLink = target.closest(".notif-view-link");
+            if (viewLink) {
                 e.preventDefault();
-                showListView();
-            });
+                const wrap = viewLink.closest(".topbar-notif-wrap");
+                const item = viewLink.closest("li");
+                const listEl = wrap?.querySelector(".topbar-notif-list");
+                const detailEl = wrap?.querySelector(".topbar-notif-detail");
+                if (!wrap || !item || !listEl || !detailEl) return;
+                item.classList.add("is-read");
+                const titleNode = detailEl.querySelector(".notif-detail-title");
+                const timeNode = detailEl.querySelector(".notif-detail-time");
+                const bodyNode = detailEl.querySelector(".notif-detail-body");
+                if (titleNode) titleNode.textContent = item.dataset.notifTitle || "Notification";
+                if (timeNode) timeNode.textContent = item.dataset.notifTime || "";
+                if (bodyNode) bodyNode.textContent = item.dataset.notifDetail || "";
+                listEl.hidden = true;
+                detailEl.hidden = false;
+                return;
+            }
+
+            const backBtn = target.closest(".notif-back-btn");
+            if (backBtn) {
+                e.preventDefault();
+                const wrap = backBtn.closest(".topbar-notif-wrap");
+                if (wrap) showListView(wrap);
+                return;
+            }
+
+            const seeAllLink = target.closest(".topbar-notif-see-all");
+            if (seeAllLink) {
+                e.preventDefault();
+                const wrap = seeAllLink.closest(".topbar-notif-wrap");
+                const listEl = wrap?.querySelector(".topbar-notif-list");
+                const detailEl = wrap?.querySelector(".topbar-notif-detail");
+                if (!wrap || !listEl) return;
+                const allEl = ensureAllContainer(wrap, detailEl);
+                if (!allEl) return;
+                const items = Array.from(listEl.querySelectorAll("li"));
+                allEl.innerHTML =
+                    '<button type="button" class="notif-back-btn notif-all-back">&larr; Back to recent</button>' +
+                    items
+                        .map(
+                            () =>
+                                '<div class="topbar-notif-all-item">' +
+                                '<p class="notif-detail-title"></p>' +
+                                '<small class="notif-detail-time"></small>' +
+                                '<p class="notif-detail-body"></p>' +
+                                "</div>"
+                        )
+                        .join("");
+                const cards = allEl.querySelectorAll(".topbar-notif-all-item");
+                items.forEach((li, idx) => {
+                    const card = cards[idx];
+                    if (!card) return;
+                    card.querySelector(".notif-detail-title").textContent = li.dataset.notifTitle || "Notification";
+                    card.querySelector(".notif-detail-time").textContent = li.dataset.notifTime || "";
+                    card.querySelector(".notif-detail-body").textContent = li.dataset.notifDetail || "";
+                });
+                listEl.hidden = true;
+                if (detailEl) detailEl.hidden = true;
+                allEl.hidden = false;
+                return;
+            }
+
+            if (!target.closest(".topbar-notif-wrap")) {
+                closeAllPopovers();
+            }
         });
 
-        if (!document.body.dataset.notifDocBound) {
-            document.body.dataset.notifDocBound = "1";
-            document.addEventListener("click", (e) => {
-                if (!e.target.closest(".topbar-notif-wrap")) {
-                    closeAllPopovers();
-                }
-            });
-            document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape") {
-                    closeAllPopovers();
-                }
-            });
-        }
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeAllPopovers();
+            }
+        });
     };
 
     const onReady = () => {
