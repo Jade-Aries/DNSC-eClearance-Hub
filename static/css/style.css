@@ -3171,3 +3171,60 @@ body {
         display: none !important;
     }
 }
+
+/* =========================================================
+   PASSWORD VISIBILITY EYE TOGGLE
+   ========================================================= */
+.password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-wrap input {
+    width: 100%;
+    padding-right: 44px !important;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--dnsc-muted, #52665c);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+    color: var(--dnsc-green, #087a55);
+    background: rgba(8, 122, 85, 0.08);
+}
+
+.password-toggle-btn:focus-visible {
+    outline: 2px solid var(--dnsc-green, #087a55);
+    outline-offset: 1px;
+}
+
+.password-toggle-btn svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.password-toggle-btn svg[hidden] {
+    display: none;
+}

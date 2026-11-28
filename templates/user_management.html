@@ -287,17 +287,53 @@
                     <div class="account-name-row">
                         <div class="account-form-group">
                             <label for="password">Password</label>
-                            <div class="account-password-wrapper">
+                            <div class="password-input-wrap">
                                 <input type="password" id="password" name="password" placeholder="Minimum 8 characters" minlength="8" required>
-                                <button type="button" onclick="togglePassword('password', this)">Show</button>
+                                <button
+    type="button"
+    class="password-toggle-btn"
+    data-toggle-password="password"
+    aria-label="Show password"
+    aria-pressed="false"
+    title="Show password"
+>
+    <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+        <circle cx="12" cy="12" r="3"/>
+    </svg>
+    <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden>
+        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/>
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.17 4.49"/>
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+        <line x1="2" y1="2" x2="22" y2="22"/>
+    </svg>
+</button>
                             </div>
                         </div>
 
                         <div class="account-form-group">
                             <label for="confirm_password">Confirm Password</label>
-                            <div class="account-password-wrapper">
+                            <div class="password-input-wrap">
                                 <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" minlength="8" required>
-                                <button type="button" onclick="togglePassword('confirm_password', this)">Show</button>
+                                <button
+    type="button"
+    class="password-toggle-btn"
+    data-toggle-password="confirm_password"
+    aria-label="Show password"
+    aria-pressed="false"
+    title="Show password"
+>
+    <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+        <circle cx="12" cy="12" r="3"/>
+    </svg>
+    <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden>
+        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/>
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.17 4.49"/>
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+        <line x1="2" y1="2" x2="22" y2="22"/>
+    </svg>
+</button>
                             </div>
                         </div>
                     </div>
@@ -383,6 +419,27 @@
     }
 
     switchRole("student");
+</script>
+<script>
+    document.querySelectorAll("[data-toggle-password]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const input = document.getElementById(button.dataset.togglePassword);
+            if (!input) return;
+
+            const showText = input.type === "password";
+            input.type = showText ? "text" : "password";
+
+            const eyeOpen = button.querySelector(".icon-eye");
+            const eyeOff = button.querySelector(".icon-eye-off");
+            if (eyeOpen) eyeOpen.hidden = showText;
+            if (eyeOff) eyeOff.hidden = !showText;
+
+            const label = showText ? "Hide password" : "Show password";
+            button.setAttribute("aria-label", label);
+            button.setAttribute("title", label);
+            button.setAttribute("aria-pressed", String(showText));
+        });
+    });
 </script>
 </body>
 </html>
