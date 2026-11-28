@@ -2005,6 +2005,50 @@ def user_management():
                 student_id
             ))
 
+            # =========================
+            # INITIALIZE OFFICE CLEARANCE RECORDS (PENDING)
+            # =========================
+
+            norm_sid = normalize_student_id(student_id)
+            cur.execute("""
+                SELECT COALESCE(MAX(id), 0)
+                FROM clearance_records
+            """)
+            next_cr_id = (cur.fetchone()[0] or 0) + 1
+
+            cur.execute("""
+                SELECT id
+                FROM offices
+                ORDER BY id
+            """)
+            for (oid,) in cur.fetchall():
+                cur.execute("""
+                    SELECT 1
+                    FROM clearance_records
+                    WHERE student_id = %s AND office_id = %s
+                """, (norm_sid, oid))
+                if not cur.fetchone():
+                    cur.execute("""
+                        INSERT INTO clearance_records (
+                            id,
+                            student_id,
+                            office_id,
+                            status,
+                            reason,
+                            updated_by,
+                            updated_at
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+                    """, (
+                        next_cr_id,
+                        norm_sid,
+                        oid,
+                        "PENDING",
+                        "Awaiting office review.",
+                        session.get("user_id"),
+                    ))
+                    next_cr_id += 1
+
             conn.commit()
 
             flash(
