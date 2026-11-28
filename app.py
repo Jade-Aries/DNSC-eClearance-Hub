@@ -89,6 +89,477 @@ def public_base_url():
 
 
 # =========================
+# ROLE-AWARE TOPBAR NOTIFICATIONS
+# =========================
+
+def _format_notif_timestamp(raw_value):
+    if not raw_value:
+        return "Recently updated"
+    text = str(raw_value).strip()
+    if len(text) >= 16 and text[4] == "-" and text[7] == "-":
+        return text[:16].replace("T", " ")
+    return text
+
+
+def _build_role_notifications():
+    role = (session.get("role") or "").strip().lower()
+    user_id = session.get("user_id")
+    student_id = normalize_student_id(session.get("student_id") or "")
+    office_id = session.get("office_id")
+
+    if role == "student":
+        role_label = "Student"
+        user_key = f"student:{student_id or user_id or 'guest'}"
+        fallback = [
+            {
+                "id": "student-status-overview",
+                "title": "Clearance status overview",
+                "time": "Active term",
+                "detail": "Track real-time sign-off progress across Registrar, Library, Accounting, and Student Affairs from your dashboard.",
+                "action_url": url_for("student_dashboard"),
+                "action_label": "Open Student Dashboard",
+            },
+            {
+                "id": "student-submission-window",
+                "title": "Clearance submission & processing window",
+                "time": "5 working days",
+                "detail": "Submit your clearance request to establish your official 5-working-day office review schedule.",
+                "action_url": url_for("student_dashboard"),
+                "action_label": "View Submission Status",
+            },
+            {
+                "id": "student-profile-check",
+                "title": "Verify student profile details",
+                "time": "Account notice",
+                "detail": "Confirm that your Student ID, degree program, year level, and DNSC email address are accurate.",
+                "action_url": url_for("student_profile"),
+                "action_label": "Review Profile",
+            },
+            {
+                "id": "student-support-desk",
+                "title": "Help & technical support directory",
+                "time": "Support",
+                "detail": "Need assistance resolving an office hold or downloading your clearance slip? Visit Help & Support anytime.",
+                "action_url": url_for("help_support"),
+                "action_label": "Open Help & Support",
+            },
+        ]
+        if not student_id:
+            return user_key, role_label, fallback
+
+        conn = None
+        cur = None
+        try:
+            conn = get_connection()
+            cur = conn.cursor()
+
+            cur.execute("SELECT id, office_name FROM offices ORDER BY id")
+            offices = cur.fetchall()
+            if not isinstance(offices, list) or not offices:
+                return user_key, role_label, fallback
+
+            cur.execute(
+                """
+                SELECT office_id, status, reason, updated_at
+                FROM clearance_records
+                WHERE UPPER(TRIM(student_id)) = %s
+                """,
+                (student_id,),
+            )
+            rec_rows = cur.fetchall() or []
+            rec_map = {
+                r[0]: {
+                    "status": (r[1] or "PENDING").upper(),
+                    "reason": (r[2] or "").strip(),
+                    "updated_at": r[3],
+                }
+                for r in rec_rows
+                if isinstance(r, (list, tuple)) and len(r) >= 4
+            }
+
+            hold_offices = []
+            pending_offices = []
+            cleared_count = 0
+            latest_office_item = None
+
+            for oid, oname in offices:
+                rec = rec_map.get(oid)
+                st = rec["status"] if rec else "PENDING"
+                if st == "CLEARED":
+                    cleared_count += 1
+                elif st == "HOLD":
+                    hold_offices.append((oname, rec["reason"] if rec else ""))
+                else:
+                    pending_offices.append(oname)
+
+                if rec and rec.get("updated_at"):
+                    if latest_office_item is None or str(rec["updated_at"]) > str(latest_office_item["updated_at"]):
+                        latest_office_item = {
+                            "office_name": oname,
+                            "status": st,
+                            "reason": rec["reason"],
+                            "updated_at": rec["updated_at"],
+                        }
+
+            total_offices = len(offices)
+            if hold_offices:
+                hold_summary = "; ".join(
+                    f"{name} ({rsn})" if rsn else name for name, rsn in hold_offices
+                )
+                first_notif = {
+                    "id": f"student-hold-{student_id}-{'-'.join(n for n, _ in hold_offices)}",
+                    "title": f"Action Required: Clearance Hold ({len(hold_offices)} Office{'s' if len(hold_offices) > 1 else ''})",
+                    "time": _format_notif_timestamp(latest_office_item["updated_at"]) if latest_office_item else "Active hold",
+                    "detail": f"Your clearance has an active HOLD recorded by: {hold_summary}. Please coordinate with the office to resolve this requirement.",
+                    "action_url": url_for("student_dashboard"),
+                    "action_label": "View Office Remarks",
+                }
+            elif cleared_count == total_offices and total_offices > 0:
+                first_notif = {
+                    "id": f"student-cleared-{student_id}",
+                    "title": "Clearance Approved Across All Offices",
+                    "time": _format_notif_timestamp(latest_office_item["updated_at"]) if latest_office_item else "Completed",
+                    "detail": "All participating offices have cleared your record. Your official e-Clearance Slip and QR verification pass are ready.",
+                    "action_url": url_for("student_clearance_slip"),
+                    "action_label": "Open Clearance Slip",
+                }
+            else:
+                pending_names = ", ".join(pending_offices) if pending_offices else "participating offices"
+                first_notif = {
+                    "id": f"student-progress-{student_id}-{cleared_count}-{total_offices}",
+                    "title": f"Clearance In Progress ({cleared_count}/{total_offices} Offices Cleared)",
+                    "time": _format_notif_timestamp(latest_office_item["updated_at"]) if latest_office_item else "In review",
+                    "detail": f"Awaiting sign-off from: {pending_names}. Track real-time updates on your Student Dashboard.",
+                    "action_url": url_for("student_dashboard"),
+                    "action_label": "Track Clearance Progress",
+                }
+
+            cur.execute(
+                """
+                SELECT submitted_on, deadline_on
+                FROM clearance_submissions
+                WHERE UPPER(TRIM(student_id)) = %s
+                """,
+                (student_id,),
+            )
+            sub = cur.fetchone()
+            if isinstance(sub, (list, tuple)) and len(sub) >= 2 and sub[0]:
+                second_notif = {
+                    "id": f"student-submitted-{student_id}-{sub[0]}",
+                    "title": "Clearance Application Submitted",
+                    "time": f"Logged {sub[0]}",
+                    "detail": f"Your clearance request was submitted on {sub[0]}. Target completion deadline: {sub[1]} (5 working days).",
+                    "action_url": url_for("student_dashboard"),
+                    "action_label": "View Submission Timeline",
+                }
+            else:
+                second_notif = {
+                    "id": f"student-submit-prompt-{student_id}",
+                    "title": "Submit Clearance Request",
+                    "time": "Action pending",
+                    "detail": "Click Submit Clearance on your dashboard to lock in your official 5-working-day clearance processing deadline.",
+                    "action_url": url_for("student_dashboard"),
+                    "action_label": "Go to Student Dashboard",
+                }
+
+            if latest_office_item:
+                remark_text = latest_office_item["reason"] or "Awaiting office review."
+                third_notif = {
+                    "id": f"student-latest-{student_id}-{latest_office_item['office_name']}-{latest_office_item['status']}",
+                    "title": f"{latest_office_item['office_name']}: {latest_office_item['status'].title()}",
+                    "time": _format_notif_timestamp(latest_office_item["updated_at"]),
+                    "detail": f"{latest_office_item['office_name']} recorded status {latest_office_item['status']}. Remarks: {remark_text}",
+                    "action_url": url_for("student_dashboard"),
+                    "action_label": "Inspect Clearance Table",
+                }
+            else:
+                third_notif = fallback[2]
+
+            return user_key, role_label, [first_notif, second_notif, third_notif, fallback[3]]
+        except Exception:
+            return user_key, role_label, fallback
+        finally:
+            if cur:
+                try:
+                    cur.close()
+                except Exception:
+                    pass
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+    if role == "staff":
+        role_label = "Office Staff"
+        user_key = f"staff:{user_id or 'guest'}:{office_id or '0'}"
+        fallback = [
+            {
+                "id": "staff-queue-overview",
+                "title": "Office clearance queue ready",
+                "time": "Active session",
+                "detail": "Review pending student clearance submissions and update office sign-offs from your Staff Dashboard.",
+                "action_url": url_for("staff_dashboard"),
+                "action_label": "Open Staff Dashboard",
+            },
+            {
+                "id": "staff-hold-guidelines",
+                "title": "Document remarks on HOLD records",
+                "time": "Office policy",
+                "detail": "Provide a clear reason whenever placing or updating a HOLD so students know how to settle their deficiency.",
+                "action_url": url_for("staff_dashboard"),
+                "action_label": "Review Student Records",
+            },
+            {
+                "id": "staff-audit-notice",
+                "title": "Audit trail logging active",
+                "time": "System notice",
+                "detail": "All clearance approvals and holds are recorded with timestamps for Registrar verification.",
+                "action_url": url_for("staff_dashboard"),
+                "action_label": "View Office Ledger",
+            },
+            {
+                "id": "staff-support-desk",
+                "title": "Help & technical support available",
+                "time": "Support",
+                "detail": "Need assistance with student records or office access? Contact Help & Support anytime.",
+                "action_url": url_for("help_support"),
+                "action_label": "Open Help & Support",
+            },
+        ]
+        if not office_id:
+            return user_key, role_label, fallback
+
+        conn = None
+        cur = None
+        try:
+            conn = get_connection()
+            cur = conn.cursor()
+
+            cur.execute("SELECT office_name FROM offices WHERE id = %s", (office_id,))
+            office_row = cur.fetchone()
+            office_name = office_row[0] if isinstance(office_row, (list, tuple)) and office_row else "Assigned Office"
+
+            cur.execute("SELECT COUNT(*) FROM students WHERE UPPER(student_status) = 'ACTIVE'")
+            total_students_row = cur.fetchone()
+            total_students = int(total_students_row[0]) if isinstance(total_students_row, (list, tuple)) else 0
+
+            cur.execute(
+                """
+                SELECT UPPER(status), COUNT(*)
+                FROM clearance_records
+                WHERE office_id = %s
+                GROUP BY UPPER(status)
+                """,
+                (office_id,),
+            )
+            counts = {r[0]: int(r[1]) for r in (cur.fetchall() or []) if isinstance(r, (list, tuple)) and len(r) >= 2}
+            cleared_count = counts.get("CLEARED", 0)
+            hold_count = counts.get("HOLD", 0)
+            pending_count = max(0, total_students - cleared_count - hold_count)
+
+            cur.execute(
+                """
+                SELECT student_id, UPPER(status), reason, updated_at
+                FROM clearance_records
+                WHERE office_id = %s
+                ORDER BY updated_at DESC, id DESC
+                LIMIT 1
+                """,
+                (office_id,),
+            )
+            latest = cur.fetchone()
+
+            first_notif = {
+                "id": f"staff-queue-{office_id}-{pending_count}-{hold_count}-{cleared_count}",
+                "title": f"{office_name}: {pending_count} Pending, {hold_count} on Hold",
+                "time": "Live queue",
+                "detail": f"{office_name} currently has {pending_count} student(s) awaiting review, {hold_count} on HOLD, and {cleared_count} CLEARED out of {total_students} active student(s).",
+                "action_url": url_for("staff_dashboard") + "#clearance-records",
+                "action_label": "Review Student Queue",
+            }
+
+            if hold_count > 0 or pending_count > 0:
+                second_notif = {
+                    "id": f"staff-priority-{office_id}-{pending_count}-{hold_count}",
+                    "title": "Action Required: Pending & Hold Sign-Offs",
+                    "time": "Priority review",
+                    "detail": f"Process remaining {pending_count} pending submission(s) and verify {hold_count} active hold(s) so students stay on schedule for clearance completion.",
+                    "action_url": url_for("staff_dashboard") + "#clearance-records",
+                    "action_label": "Filter Pending & Hold",
+                }
+            else:
+                second_notif = {
+                    "id": f"staff-clear-{office_id}-{total_students}",
+                    "title": f"All {office_name} Records Up to Date",
+                    "time": "Completed",
+                    "detail": f"All {total_students} active student record(s) in {office_name} have been cleared.",
+                    "action_url": url_for("staff_dashboard"),
+                    "action_label": "Open Staff Dashboard",
+                }
+
+            if isinstance(latest, (list, tuple)) and len(latest) >= 4:
+                remark = (latest[2] or "").strip() or "No remarks recorded."
+                third_notif = {
+                    "id": f"staff-latest-{office_id}-{latest[0]}-{latest[1]}",
+                    "title": f"Latest Record: {latest[0]} ({latest[1]})",
+                    "time": _format_notif_timestamp(latest[3]),
+                    "detail": f"Most recent entry in {office_name} for student {latest[0]} is marked {latest[1]}. Remarks: {remark}",
+                    "action_url": url_for("staff_dashboard") + "#clearance-records",
+                    "action_label": "Open Clearance Table",
+                }
+            else:
+                third_notif = fallback[2]
+
+            return user_key, role_label, [first_notif, second_notif, third_notif, fallback[3]]
+        except Exception:
+            return user_key, role_label, fallback
+        finally:
+            if cur:
+                try:
+                    cur.close()
+                except Exception:
+                    pass
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+    # Default / Administrator role
+    role_label = "Administrator"
+    user_key = f"admin:{user_id or 'guest'}"
+    fallback = [
+        {
+            "id": "admin-system-overview",
+            "title": "Institution-wide clearance active",
+            "time": "System status",
+            "detail": "Participating offices are active and processing student clearance records across DNSC e-Clearance Hub.",
+            "action_url": url_for("admin_clearance"),
+            "action_label": "Open Clearance Management",
+        },
+        {
+            "id": "admin-audit-logs",
+            "title": "Audit trail monitoring enabled",
+            "time": "Governance",
+            "detail": "Review chronological clearance sign-offs, hold placements, and account updates in Audit Logs.",
+            "action_url": url_for("audit_logs"),
+            "action_label": "View Audit Logs",
+        },
+        {
+            "id": "admin-user-management",
+            "title": "Account provisioning & office assignments",
+            "time": "Administration",
+            "detail": "Create student or office staff accounts and verify office mappings under User Management.",
+            "action_url": url_for("user_management"),
+            "action_label": "Manage Accounts",
+        },
+        {
+            "id": "admin-reports-export",
+            "title": "Consolidated Registrar reports available",
+            "time": "Reporting",
+            "detail": "Export system-wide clearance status and hold summaries in CSV, JSON, or XML format.",
+            "action_url": url_for("admin_reports"),
+            "action_label": "Open Clearance Reports",
+        },
+    ]
+
+    conn = None
+    cur = None
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+
+        cur.execute("SELECT COUNT(*) FROM offices")
+        office_count = int((cur.fetchone() or [0])[0])
+
+        cur.execute("SELECT COUNT(*) FROM students WHERE UPPER(student_status) = 'ACTIVE'")
+        student_count = int((cur.fetchone() or [0])[0])
+
+        cur.execute("SELECT UPPER(status), COUNT(*) FROM clearance_records GROUP BY UPPER(status)")
+        status_counts = {r[0]: int(r[1]) for r in (cur.fetchall() or []) if isinstance(r, (list, tuple)) and len(r) >= 2}
+        total_cleared = status_counts.get("CLEARED", 0)
+        total_holds = status_counts.get("HOLD", 0)
+        total_pending = status_counts.get("PENDING", 0)
+
+        cur.execute("SELECT COUNT(*) FROM app_users")
+        user_count = int((cur.fetchone() or [0])[0])
+
+        cur.execute(
+            """
+            SELECT action, student_id, created_at
+            FROM audit_logs
+            ORDER BY id DESC
+            LIMIT 1
+            """
+        )
+        latest_audit = cur.fetchone()
+
+        first_notif = {
+            "id": f"admin-overview-{total_pending}-{total_holds}-{total_cleared}",
+            "title": f"System Overview: {total_pending} Pending, {total_holds} Holds",
+            "time": "Live metrics",
+            "detail": f"Across {office_count} offices and {student_count} active students: {total_cleared} cleared, {total_pending} pending review, and {total_holds} hold(s).",
+            "action_url": url_for("admin_clearance"),
+            "action_label": "Open Clearance Management",
+        }
+
+        if isinstance(latest_audit, (list, tuple)) and len(latest_audit) >= 3 and latest_audit[0]:
+            action_label = str(latest_audit[0]).replace("_", " ").title()
+            target_sid = latest_audit[1] or "System"
+            second_notif = {
+                "id": f"admin-audit-{latest_audit[0]}-{target_sid}-{latest_audit[2]}",
+                "title": f"Latest Audit: {action_label}",
+                "time": _format_notif_timestamp(latest_audit[2]),
+                "detail": f"Recorded event '{action_label}' for {target_sid}. Open Audit Logs to inspect the complete trail.",
+                "action_url": url_for("audit_logs"),
+                "action_label": "Inspect Audit Logs",
+            }
+        else:
+            second_notif = fallback[1]
+
+        third_notif = {
+            "id": f"admin-users-{user_count}-{student_count}",
+            "title": f"Directory Synced ({user_count} Accounts, {student_count} Students)",
+            "time": "User directory",
+            "detail": f"{user_count} portal accounts and {student_count} active student records are synchronized across {office_count} participating offices.",
+            "action_url": url_for("user_management"),
+            "action_label": "Manage User Accounts",
+        }
+
+        return user_key, role_label, [first_notif, second_notif, third_notif, fallback[3]]
+    except Exception:
+        return user_key, role_label, fallback
+    finally:
+        if cur:
+            try:
+                cur.close()
+            except Exception:
+                pass
+        if conn:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+@app.context_processor
+def inject_topbar_notifications():
+    if "user_id" not in session:
+        return {
+            "topbar_notif_user_key": "guest",
+            "topbar_notif_role_label": "Portal",
+            "topbar_notifications": [],
+        }
+    user_key, role_label, items = _build_role_notifications()
+    return {
+        "topbar_notif_user_key": user_key,
+        "topbar_notif_role_label": role_label,
+        "topbar_notifications": items,
+    }
+
+
+# =========================
 # QR CLEARANCE VERIFICATION
 # =========================
 

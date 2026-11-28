@@ -3987,3 +3987,73 @@ body.admin-page-body .account-register-card button.account-create-button:hover {
     color: #155e75 !important;
     text-decoration: underline !important;
 }
+
+/* =========================================================
+   ROLE-TAILORED NOTIFICATION INBOX ENHANCEMENTS
+   ========================================================= */
+.topbar-notif-header-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.topbar-notif-role-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e6f4ee;
+    color: #0f5c41;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.notif-item-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.notif-unread-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #0f766e;
+    margin-top: 6px;
+    flex: 0 0 7px;
+}
+
+.topbar-notif-list li.is-read .notif-unread-dot {
+    background: #cbd5e1;
+}
+
+.notif-item-head .notif-title {
+    margin: 0 0 4px;
+}
+
+.topbar-notif-list .notif-time {
+    padding-left: 15px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.notif-detail-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0e7490;
+    text-decoration: none;
+}
+
+.notif-detail-action-link:hover {
+    color: #155e75;
+    text-decoration: underline;
+}
+
+.notif-detail-action-link[hidden] {
+    display: none !important;
+}

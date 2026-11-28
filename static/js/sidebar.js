@@ -108,11 +108,14 @@
     };
 
     const initNotifications = () => {
-        const readStorageKey = "dnsc-read-notifications-v1";
+        const getUserStorageKey = (wrap) => {
+            const userKey = (wrap?.dataset?.notifUser || "guest").trim() || "guest";
+            return `dnsc-read-notifications-v2:${userKey}`;
+        };
 
-        const loadReadIds = () => {
+        const loadReadIds = (wrap) => {
             try {
-                const raw = localStorage.getItem(readStorageKey);
+                const raw = localStorage.getItem(getUserStorageKey(wrap));
                 const parsed = raw ? JSON.parse(raw) : [];
                 return new Set(Array.isArray(parsed) ? parsed : []);
             } catch (err) {
@@ -120,23 +123,25 @@
             }
         };
 
-        const saveReadIds = (idSet) => {
+        const saveReadIds = (wrap, idSet) => {
             try {
-                localStorage.setItem(readStorageKey, JSON.stringify(Array.from(idSet)));
+                localStorage.setItem(getUserStorageKey(wrap), JSON.stringify(Array.from(idSet)));
             } catch (err) {
                 console.error("Unable to save read notifications.", err);
             }
         };
 
         const getNotifId = (li, index) => {
+            const explicitId = (li.dataset.notifId || "").trim();
+            if (explicitId) return explicitId;
             const title = (li.dataset.notifTitle || "").trim();
             const time = (li.dataset.notifTime || "").trim();
             return `${index}::${title}::${time}`;
         };
 
         const syncReadStateToDom = () => {
-            const readIds = loadReadIds();
             document.querySelectorAll(".topbar-notif-wrap").forEach((wrap) => {
+                const readIds = loadReadIds(wrap);
                 const items = Array.from(wrap.querySelectorAll(".topbar-notif-list li"));
                 const badge = wrap.querySelector(".topbar-notif-badge");
                 let unreadCount = 0;
@@ -217,11 +222,11 @@
                 e.preventDefault();
                 const wrap = clearBtn.closest(".topbar-notif-wrap");
                 if (!wrap) return;
-                const readIds = loadReadIds();
+                const readIds = loadReadIds(wrap);
                 wrap.querySelectorAll(".topbar-notif-list li").forEach((li, idx) => {
                     readIds.add(getNotifId(li, idx));
                 });
-                saveReadIds(readIds);
+                saveReadIds(wrap, readIds);
                 syncReadStateToDom();
                 return;
             }
@@ -243,16 +248,28 @@
                 if (!wrap || !item || !listEl || !detailEl) return;
                 const allListItems = Array.from(wrap.querySelectorAll(".topbar-notif-list li"));
                 const itemIdx = allListItems.indexOf(item);
-                const readIds = loadReadIds();
+                const readIds = loadReadIds(wrap);
                 readIds.add(getNotifId(item, Math.max(0, itemIdx)));
-                saveReadIds(readIds);
+                saveReadIds(wrap, readIds);
                 syncReadStateToDom();
                 const titleNode = detailEl.querySelector(".notif-detail-title");
                 const timeNode = detailEl.querySelector(".notif-detail-time");
                 const bodyNode = detailEl.querySelector(".notif-detail-body");
+                const actionNode = detailEl.querySelector(".notif-detail-action-link");
                 if (titleNode) titleNode.textContent = item.dataset.notifTitle || "Notification";
                 if (timeNode) timeNode.textContent = item.dataset.notifTime || "";
                 if (bodyNode) bodyNode.textContent = item.dataset.notifDetail || "";
+                if (actionNode) {
+                    const actionUrl = (item.dataset.notifUrl || "").trim();
+                    const actionLabel = (item.dataset.notifActionLabel || "").trim();
+                    if (actionUrl && actionUrl !== "#" && actionLabel) {
+                        actionNode.href = actionUrl;
+                        actionNode.textContent = `${actionLabel} →`;
+                        actionNode.hidden = false;
+                    } else {
+                        actionNode.hidden = true;
+                    }
+                }
                 listEl.hidden = true;
                 detailEl.hidden = false;
                 return;
@@ -276,8 +293,12 @@
                 const allEl = ensureAllContainer(wrap, detailEl);
                 if (!allEl) return;
                 const items = Array.from(listEl.querySelectorAll("li"));
+                const readIds = loadReadIds(wrap);
+                items.forEach((li, idx) => readIds.add(getNotifId(li, idx)));
+                saveReadIds(wrap, readIds);
+                syncReadStateToDom();
                 allEl.innerHTML =
-                    '<button type="button" class="notif-back-btn notif-all-back">&larr; Back to recent</button>' +
+                    '<button type="button" class="notif-back-btn notif-all-back">&larr; Back to notifications</button>' +
                     items
                         .map(
                             () =>
@@ -285,6 +306,7 @@
                                 '<p class="notif-detail-title"></p>' +
                                 '<small class="notif-detail-time"></small>' +
                                 '<p class="notif-detail-body"></p>' +
+                                '<a href="#" class="notif-detail-action-link" hidden></a>' +
                                 "</div>"
                         )
                         .join("");
@@ -295,6 +317,14 @@
                     card.querySelector(".notif-detail-title").textContent = li.dataset.notifTitle || "Notification";
                     card.querySelector(".notif-detail-time").textContent = li.dataset.notifTime || "";
                     card.querySelector(".notif-detail-body").textContent = li.dataset.notifDetail || "";
+                    const aLink = card.querySelector(".notif-detail-action-link");
+                    const u = (li.dataset.notifUrl || "").trim();
+                    const lbl = (li.dataset.notifActionLabel || "").trim();
+                    if (aLink && u && u !== "#" && lbl) {
+                        aLink.href = u;
+                        aLink.textContent = `${lbl} →`;
+                        aLink.hidden = false;
+                    }
                 });
                 listEl.hidden = true;
                 if (detailEl) detailEl.hidden = true;
