@@ -108,6 +108,53 @@
     };
 
     const initNotifications = () => {
+        const readStorageKey = "dnsc-read-notifications-v1";
+
+        const loadReadIds = () => {
+            try {
+                const raw = localStorage.getItem(readStorageKey);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (err) {
+                return new Set();
+            }
+        };
+
+        const saveReadIds = (idSet) => {
+            try {
+                localStorage.setItem(readStorageKey, JSON.stringify(Array.from(idSet)));
+            } catch (err) {
+                console.error("Unable to save read notifications.", err);
+            }
+        };
+
+        const getNotifId = (li, index) => {
+            const title = (li.dataset.notifTitle || "").trim();
+            const time = (li.dataset.notifTime || "").trim();
+            return `${index}::${title}::${time}`;
+        };
+
+        const syncReadStateToDom = () => {
+            const readIds = loadReadIds();
+            document.querySelectorAll(".topbar-notif-wrap").forEach((wrap) => {
+                const items = Array.from(wrap.querySelectorAll(".topbar-notif-list li"));
+                const badge = wrap.querySelector(".topbar-notif-badge");
+                let unreadCount = 0;
+                items.forEach((li, idx) => {
+                    const id = getNotifId(li, idx);
+                    const isRead = readIds.has(id);
+                    li.classList.toggle("is-read", isRead);
+                    if (!isRead) unreadCount += 1;
+                });
+                if (badge) {
+                    badge.textContent = String(unreadCount);
+                    badge.classList.toggle("is-read", unreadCount === 0);
+                }
+            });
+        };
+
+        syncReadStateToDom();
+
         if (document.documentElement.dataset.notifDelegated === "1") return;
         document.documentElement.dataset.notifDelegated = "1";
 
@@ -170,8 +217,12 @@
                 e.preventDefault();
                 const wrap = clearBtn.closest(".topbar-notif-wrap");
                 if (!wrap) return;
-                wrap.querySelector(".topbar-notif-badge")?.classList.add("is-read");
-                wrap.querySelectorAll(".topbar-notif-list li").forEach((li) => li.classList.add("is-read"));
+                const readIds = loadReadIds();
+                wrap.querySelectorAll(".topbar-notif-list li").forEach((li, idx) => {
+                    readIds.add(getNotifId(li, idx));
+                });
+                saveReadIds(readIds);
+                syncReadStateToDom();
                 return;
             }
 
@@ -190,7 +241,12 @@
                 const listEl = wrap?.querySelector(".topbar-notif-list");
                 const detailEl = wrap?.querySelector(".topbar-notif-detail");
                 if (!wrap || !item || !listEl || !detailEl) return;
-                item.classList.add("is-read");
+                const allListItems = Array.from(wrap.querySelectorAll(".topbar-notif-list li"));
+                const itemIdx = allListItems.indexOf(item);
+                const readIds = loadReadIds();
+                readIds.add(getNotifId(item, Math.max(0, itemIdx)));
+                saveReadIds(readIds);
+                syncReadStateToDom();
                 const titleNode = detailEl.querySelector(".notif-detail-title");
                 const timeNode = detailEl.querySelector(".notif-detail-time");
                 const bodyNode = detailEl.querySelector(".notif-detail-body");
