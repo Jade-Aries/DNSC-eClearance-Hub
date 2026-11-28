@@ -7,58 +7,130 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 24px; background: #f3f4f6; font-family: Arial, sans-serif; color: #1f2937; }
-        .slip { max-width: 850px; margin: auto; background: white; border: 2px solid #087a55; padding: 32px; }
-        .header { text-align: center; border-bottom: 2px solid #087a55; padding-bottom: 15px; }
-        .header h1 { margin: 0; color: #123d2e; }
-        .student-details { margin: 20px 0; line-height: 1.8; }
-        .office { border: 1px solid #d1d5db; padding: 16px; margin: 12px 0; page-break-inside: avoid; }
-        .status { display: inline-block; margin-top: 8px; padding: 7px 12px; border-radius: 16px; font-weight: bold; }
+        body.clearance-print-page {
+            margin: 0;
+            padding: 24px 16px;
+            background: var(--dnsc-bg);
+            color: var(--dnsc-ink);
+        }
+        .slip {
+            max-width: 820px;
+            margin: auto;
+            background: #ffffff;
+            border: 2px solid var(--dnsc-green);
+            border-radius: 10px;
+            padding: 32px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--dnsc-green);
+            padding-bottom: 16px;
+        }
+        .header h1 {
+            margin: 6px 0 4px;
+            color: var(--dnsc-forest);
+            font-size: 1.5rem;
+        }
+        .header p {
+            margin: 0;
+            color: var(--dnsc-muted);
+            font-weight: 600;
+        }
+        .student-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+            padding: 14px 16px;
+            background: #f8faf9;
+            border: 1px solid var(--dnsc-border);
+            border-radius: 8px;
+        }
+        .office {
+            border: 1px solid var(--dnsc-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            page-break-inside: avoid;
+        }
+        .office-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .office h2 {
+            margin: 0;
+            font-size: 1.08rem;
+            color: var(--dnsc-forest);
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
         .cleared { background: #dcfce7; color: #166534; }
         .hold { background: #fee2e2; color: #991b1b; }
-        .pending { background: #fff3cd; color: #856404; }
-        .print-button { display: block; margin: 24px auto 0; padding: 12px 24px; border: 0; border-radius: 6px; background: #087a55; color: white; cursor: pointer; font-size: 16px; }
+        .pending { background: #fef3c7; color: #92400e; }
+        .slip-footer {
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 1px solid var(--dnsc-border);
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--dnsc-muted);
+        }
         @media print {
-            body { background: white; padding: 0; }
+            body.clearance-print-page { background: #ffffff; padding: 0; }
             .slip { max-width: 100%; border-radius: 0; padding: 18px; }
-            .print-button { display: none; }
             @page { size: A4; margin: 12mm; }
         }
     </style>
 </head>
 <body class="clearance-print-page">
+<div class="no-print-bar" style="max-width:820px;">
+    <a href="{{ url_for('student_dashboard') }}" class="ui-btn ui-btn-outline">&larr; Back to Dashboard</a>
+    <button type="button" class="ui-btn ui-btn-primary" onclick="window.print()">Print Clearance Slip</button>
+</div>
+
 <div class="slip">
     <header class="header">
         <img src="{{ url_for('static', filename='images/dnsc-seal.png') }}" alt="DNSC seal">
         <h1>DNSC e-Clearance Hub</h1>
-        <p>Student Clearance Slip</p>
+        <p>Official Student Clearance Summary Slip</p>
     </header>
 
     <section class="student-details">
-        <strong>Student ID:</strong> {{ student.student_id }}<br>
-        <strong>Name:</strong> {{ student.full_name }}<br>
-        <strong>Program:</strong> {{ student.program or "N/A" }}<br>
-        <strong>Year Level:</strong> {{ student.year_level or "N/A" }}
+        <div><strong>Student ID:</strong><br>{{ student.student_id }}</div>
+        <div><strong>Full Name:</strong><br>{{ student.full_name }}</div>
+        <div><strong>Program:</strong><br>{{ student.program or "N/A" }}</div>
+        <div><strong>Year Level:</strong><br>{{ student.year_level or "N/A" }}</div>
     </section>
 
     {% for record in records %}
         <section class="office">
-            <h2>{{ record.office_name }}</h2>
-            {% if record.status == "CLEARED" %}
-                <span class="status cleared">{{ record.status }}</span>
-            {% elif record.status == "HOLD" %}
-                <span class="status hold">{{ record.status }}</span>
-            {% else %}
-                <span class="status pending">{{ record.status }}</span>
-            {% endif %}
-            <div class="record-details">
-                <strong class="record-details-label">Reason</strong>
+            <div class="office-top">
+                <h2>{{ record.office_name }}</h2>
+                {% if record.status == "CLEARED" %}
+                    <span class="status cleared">{{ record.status }}</span>
+                {% elif record.status == "HOLD" %}
+                    <span class="status hold">{{ record.status }}</span>
+                {% else %}
+                    <span class="status pending">{{ record.status }}</span>
+                {% endif %}
+            </div>
+            <div class="record-details" style="margin-top:10px;">
+                <strong class="record-details-label">Reason / Notes</strong>
                 {{- record.reason or "No reason provided." -}}
             </div>
         </section>
     {% endfor %}
 
-    <button class="print-button" onclick="window.print()">Print Clearance Slip</button>
+    <div class="slip-footer">
+        Generated electronically by DNSC e-Clearance Hub &bull; Davao del Norte State College
+    </div>
 </div>
 </body>
 </html>

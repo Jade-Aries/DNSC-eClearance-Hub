@@ -16,16 +16,29 @@
     <main class="app-content">
         <section class="admin-page-heading">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9z"/><path d="m8 14 2.5 2.5L16 11"/></svg>
-            <div><h1>Clearance Management</h1><p>All clearance records.</p></div>
+            <div><h1>Clearance Management</h1><p>System-wide clearance records across all participating offices.</p></div>
         </section>
         <section class="admin-panel" tabindex="0" role="region" aria-label="Clearance records">
-            <table class="clearance-table">
-                <thead><tr><th>Student</th><th>Office</th><th>Status</th><th>Reason</th></tr></thead>
+            <div class="ui-filter-bar">
+                <input type="search" id="admin-clearance-search" class="ui-search-input" placeholder="Filter by student ID, name, or office...">
+                <div class="ui-pill-group" role="group" aria-label="Filter by status">
+                    <button type="button" class="ui-pill active" data-clearance-filter="ALL">All</button>
+                    <button type="button" class="ui-pill" data-clearance-filter="CLEARED">Cleared</button>
+                    <button type="button" class="ui-pill" data-clearance-filter="HOLD">On HOLD</button>
+                    <button type="button" class="ui-pill" data-clearance-filter="PENDING">Pending</button>
+                </div>
+            </div>
+
+            <table class="clearance-table" id="admin-clearance-table">
+                <thead><tr><th>Student</th><th>Office</th><th>Status</th><th>Reason / Details</th></tr></thead>
                 <tbody>
                 {% for record in records %}
-                    <tr>
-                        <td>{{ record.student_id }}<br>{{ record.full_name }}</td>
-                        <td>{{ record.office_name }}</td>
+                    <tr data-status="{{ record.status }}">
+                        <td>
+                            <strong>{{ record.student_id }}</strong>
+                            <span class="ui-subtext">{{ record.full_name }}</span>
+                        </td>
+                        <td><strong>{{ record.office_name }}</strong></td>
                         <td>
                             {% if record.status == "CLEARED" %}
                                 <span class="status-badge status-cleared">{{ record.status }}</span>
@@ -47,5 +60,36 @@
         </section>
     </main>
 </div>
+<script>
+    (function () {
+        const searchInput = document.getElementById("admin-clearance-search");
+        const table = document.getElementById("admin-clearance-table");
+        const pills = document.querySelectorAll("[data-clearance-filter]");
+        let currentStatus = "ALL";
+
+        function applyFilters() {
+            if (!table) return;
+            const q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+            table.querySelectorAll("tbody tr[data-status]").forEach((row) => {
+                const matchText = !q || row.textContent.toLowerCase().includes(q);
+                const matchStatus = currentStatus === "ALL" || row.dataset.status === currentStatus;
+                row.hidden = !(matchText && matchStatus);
+            });
+        }
+
+        pills.forEach((pill) => {
+            pill.addEventListener("click", () => {
+                pills.forEach((p) => p.classList.remove("active"));
+                pill.classList.add("active");
+                currentStatus = pill.dataset.clearanceFilter;
+                applyFilters();
+            });
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener("input", applyFilters);
+        }
+    })();
+</script>
 </body>
 </html>

@@ -16,21 +16,29 @@
     <main class="app-content">
         <section class="admin-page-heading">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>
-            <div><h1>Clearance Reports</h1><p>Total students on HOLD: <strong>{{ total_holds }}</strong></p></div>
+            <div><h1>Clearance Reports</h1><p>Total students currently on HOLD: <strong>{{ total_holds }}</strong></p></div>
         </section>
+
         <section class="admin-panel" aria-label="Registrar clearance report downloads">
-            <h2>Registrar Clearance Report</h2>
-            <p>Download student and office clearance statuses.</p>
-            <a href="{{ url_for('api.export_registrar_report', format='csv') }}">Download CSV</a>
-            <a href="{{ url_for('api.export_registrar_report', format='json') }}">Download JSON</a>
-            <a href="{{ url_for('api.export_registrar_report', format='xml') }}">Download XML</a>
+            <h2>Registrar Clearance Report Export</h2>
+            <p>Download consolidated student and office clearance statuses in your preferred format.</p>
+            <div class="ui-export-group">
+                <a class="ui-btn ui-btn-primary" href="{{ url_for('api.export_registrar_report', format='csv') }}">Download CSV</a>
+                <a class="ui-btn ui-btn-outline" href="{{ url_for('api.export_registrar_report', format='json') }}">Download JSON</a>
+                <a class="ui-btn ui-btn-outline" href="{{ url_for('api.export_registrar_report', format='xml') }}">Download XML</a>
+            </div>
         </section>
+
         <section class="admin-panel" tabindex="0" role="region" aria-label="Clearance report by office">
+            <h2>Hold Breakdown by Office</h2>
             <table>
-                <thead><tr><th>Office</th><th>HOLD count</th></tr></thead>
+                <thead><tr><th>Office</th><th>Active Holds</th></tr></thead>
                 <tbody>
                 {% for office in offices %}
-                    <tr><td>{{ office.office_name }}</td><td>{{ office.hold_count }}</td></tr>
+                    <tr>
+                        <td><strong>{{ office.office_name }}</strong></td>
+                        <td><span class="status-badge {% if office.hold_count > 0 %}status-hold{% else %}status-cleared{% endif %}">{{ office.hold_count }}</span></td>
+                    </tr>
                 {% else %}
                     <tr><td colspan="2">No report data found.</td></tr>
                 {% endfor %}

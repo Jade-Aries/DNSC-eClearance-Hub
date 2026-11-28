@@ -16,16 +16,20 @@
     <main class="app-content">
         <section class="admin-page-heading">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 8h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1"/></svg>
-            <div><h1>Office Management</h1><p>Participating clearance offices.</p></div>
+            <div><h1>Office Management</h1><p>Participating clearance units configured in the Hub.</p></div>
         </section>
         <section class="admin-panel" tabindex="0" role="region" aria-label="Clearance offices">
             <table>
-                <thead><tr><th>ID</th><th>Office</th></tr></thead>
+                <thead><tr><th>Office ID</th><th>Office Name</th><th>Status</th></tr></thead>
                 <tbody>
                 {% for office in offices %}
-                    <tr><td>{{ office.id }}</td><td>{{ office.office_name }}</td></tr>
+                    <tr>
+                        <td>#{{ office.id }}</td>
+                        <td><strong>{{ office.office_name }}</strong></td>
+                        <td><span class="status-badge status-cleared">Active</span></td>
+                    </tr>
                 {% else %}
-                    <tr><td colspan="2">No offices found.</td></tr>
+                    <tr><td colspan="3">No offices found.</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

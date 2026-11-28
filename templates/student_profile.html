@@ -37,8 +37,12 @@
     </header>
 
     <main class="app-content">
-        <section class="dashboard-welcome">
-            <h1>My Profile</h1>
+        <section class="dashboard-welcome" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+                <h1>My Profile</h1>
+                <p>Official student record synchronized with the Registrar.</p>
+            </div>
+            <a href="{{ url_for('student_dashboard') }}" class="ui-btn ui-btn-outline">&larr; Back to Dashboard</a>
         </section>
 
         <section class="clearance-card">
@@ -52,12 +56,12 @@
         </section>
 
         <section class="clearance-card">
-            <h2>Account Details</h2>
+            <h2>Academic &amp; Account Details</h2>
             <div class="profile-grid">
                 <div><label>Program</label><strong>{{ student.program or "N/A" }}</strong></div>
                 <div><label>Year level</label><strong>{{ student.year_level or "N/A" }}</strong></div>
                 <div><label>Student status</label><strong>{{ student.student_status or "N/A" }}</strong></div>
-                <div><label>Role</label><strong>Student</strong></div>
+                <div><label>Account Role</label><strong>Student</strong></div>
             </div>
         </section>
     </main>

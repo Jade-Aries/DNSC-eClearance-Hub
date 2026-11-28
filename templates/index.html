@@ -1,18 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>DNSC e-Clearance Hub</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .welcome-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 28px 0 36px;
+        }
+        .welcome-step-card {
+            background: #ffffff;
+            border: 1px solid var(--dnsc-border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--dnsc-shadow);
+        }
+        .welcome-step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            background: var(--dnsc-mint);
+            color: var(--dnsc-green);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        .welcome-step-card h3 {
+            margin: 0 0 6px;
+            font-size: 1.05rem;
+            color: var(--dnsc-forest);
+        }
+        .welcome-step-card p {
+            margin: 0;
+            color: var(--dnsc-muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .dnsc-welcome-grid {
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        }
+    </style>
 </head>
-
 <body class="dnsc-welcome-body">
-
     <header class="dnsc-welcome-hero">
         <img
             class="dnsc-welcome-seal"
@@ -21,38 +57,54 @@
         >
         <p>DAVAO DEL NORTE STATE COLLEGE</p>
         <h1>DNSC e-Clearance Hub</h1>
-        <h2>One place to track your clearance.</h2>
+        <h2>One place to track and verify student clearance.</h2>
         <p class="dnsc-welcome-copy">
-            Check your clearance status, monitor office requirements,
-            and access your digital clearance slip in one centralized system.
+            Monitor office clearance statuses in real time, track five-working-day deadlines,
+            and generate verifiable digital clearance slips without repeated campus visits.
         </p>
         <div class="dnsc-welcome-actions">
-            <a href="{{ url_for('login') }}" class="dnsc-welcome-primary">Sign in</a>
-            <a href="#offices" class="dnsc-welcome-outline">View offices</a>
+            <a href="{{ url_for('login') }}" class="dnsc-welcome-primary">Sign in to Portal</a>
+            <a href="#offices" class="dnsc-welcome-outline">Participating Offices</a>
         </div>
     </header>
 
     <main class="dnsc-welcome-main">
-        <section class="dnsc-welcome-grid">
+        <section aria-label="How it works">
+            <div class="welcome-steps">
+                <div class="welcome-step-card">
+                    <span class="welcome-step-num">1</span>
+                    <h3>Sign In</h3>
+                    <p>Log in using your Student ID, staff username, or administrator account.</p>
+                </div>
+                <div class="welcome-step-card">
+                    <span class="welcome-step-num">2</span>
+                    <h3>Track Requirements</h3>
+                    <p>Check each office's status (CLEARED, HOLD, or PENDING) and view deficiency notes.</p>
+                </div>
+                <div class="welcome-step-card">
+                    <span class="welcome-step-num">3</span>
+                    <h3>Verify &amp; Print</h3>
+                    <p>Generate an instant QR verification code or print your official clearance slip.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="dnsc-welcome-grid" aria-label="Key capabilities">
             <div class="card">
-                <h3>Centralized clearance</h3>
-                <p>View your clearance status in one place.</p>
+                <h3>Centralized Status</h3>
+                <p>Consolidates Registrar, Library, Accounting, and Student Affairs into one view.</p>
             </div>
             <div class="card">
-                <h3>Office review</h3>
-                <p>Staff review requirements and mark students Cleared or HOLD.</p>
+                <h3>Office Review</h3>
+                <p>Authorized staff post clear hold reasons and update statuses with full audit logs.</p>
             </div>
             <div class="card">
-                <h3>Working-day deadline</h3>
-                <p>Calculate deadlines that skip weekends and Philippine holidays.</p>
+                <h3>Working-Day Deadlines</h3>
+                <p>Automatically excludes weekends and Philippine public holidays from deadlines.</p>
             </div>
             <div class="card">
-                <h3>Digital clearance slip</h3>
-                <p>Open a printable clearance slip with all office statuses.</p>
-            </div>
-            <div class="card">
-                <h3>Secure access</h3>
-                <p>Role-based access protects clearance records.</p>
+                <h3>QR Clearance Verification</h3>
+                <p>Signed, tamper-evident QR codes let offices verify clearance from any smartphone.</p>
             </div>
         </section>
 
@@ -62,7 +114,7 @@
                 {% for office in offices %}
                 <div class="office-card">
                     <h3>{{ office[1] }}</h3>
-                    <p>Clearance processing office</p>
+                    <p>Official clearance processing unit</p>
                 </div>
                 {% endfor %}
             </div>
@@ -70,10 +122,9 @@
     </main>
 
     <footer>
-        <p>DNSC e-Clearance Hub | IT312 Final Project</p>
+        <p>DNSC e-Clearance Hub &bull; Davao del Norte State College</p>
     </footer>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-
 </body>
 </html>

@@ -3,42 +3,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Student Dashboard | DNSC e-Clearance Hub</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
         .clearance-card {
-            background: white;
-            padding: 25px;
-            margin: 20px 0;
+            background: #ffffff;
+            padding: 24px;
+            margin: 18px 0;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--dnsc-border);
+            box-shadow: var(--dnsc-shadow);
+        }
+
+        .clearance-card h2 {
+            margin-top: 0;
+            margin-bottom: 14px;
+            font-size: 1.15rem;
+            color: var(--dnsc-forest);
+        }
+
+        .student-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin: 18px 0;
+        }
+
+        .student-summary-grid .clearance-card {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .student-meta-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+        }
+
+        .student-meta-item span {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--dnsc-muted);
+            margin-bottom: 3px;
+        }
+
+        .student-meta-item strong {
+            font-size: 1rem;
+            color: var(--dnsc-ink);
+        }
+
+        .deadline-highlight {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: var(--dnsc-mint);
+            color: var(--dnsc-forest);
+            font-weight: 700;
+            margin: 6px 0 10px;
+        }
+
+        .deadline-note {
+            margin: 8px 0 0;
+            font-size: 0.88rem;
+            color: var(--dnsc-muted);
+            line-height: 1.5;
         }
 
         .status-badge {
             display: inline-block;
-            padding: 7px 15px;
-            border-radius: 25px;
-            font-size: 0.85rem;
-            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
         }
 
         .status-cleared {
-            background: #d4edda;
-            color: #155724;
+            background: #dcfce7;
+            color: #166534;
         }
 
         .status-hold {
-            background: #f8d7da;
-            color: #721c24;
+            background: #fee2e2;
+            color: #991b1b;
         }
 
         .status-pending {
-            background: #fff3cd;
-            color: #856404;
+            background: #fef3c7;
+            color: #92400e;
         }
 
         .clearance-card-header {
@@ -75,13 +131,13 @@
         }
 
         .office-item {
-            padding: 18px 0;
-            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 0;
+            border-bottom: 1px solid #eef2ef;
         }
 
         .office-item:last-child {
             border-bottom: none;
-            padding-bottom: 4px;
+            padding-bottom: 2px;
         }
 
         .office-item-header {
@@ -94,73 +150,63 @@
 
         .office-item-header h3 {
             margin: 0;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
+            color: var(--dnsc-ink);
         }
 
         .office-reason {
-            margin: 10px 0 0;
+            margin: 8px 0 0;
             color: #4b5563;
+            font-size: 0.92rem;
             line-height: 1.5;
         }
 
         .record-details-label {
             display: block;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             color: #6b7280;
-            margin-bottom: 3px;
-        }
-
-        .student-info {
-            line-height: 1.8;
-        }
-
-        .dashboard-section {
-            margin-top: 25px;
-        }
-
-        .btn-action {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 11px 18px;
-            border-radius: 6px;
-            border: none;
-            font-size: 0.95rem;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-            transition: opacity 0.15s ease;
-        }
-
-        .btn-action:hover {
-            opacity: 0.92;
+            margin-bottom: 2px;
         }
 
         .print-all-slip {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 11px 18px;
-            background: #087a55;
-            color: white;
+            padding: 10px 16px;
+            background: var(--dnsc-green);
+            color: #ffffff;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             text-decoration: none;
-            font-size: 0.95rem;
-            font-weight: bold;
+            font-size: 0.9rem;
+            font-weight: 600;
             cursor: pointer;
         }
 
+        .print-all-slip:hover {
+            background: var(--dnsc-green-hover);
+        }
+
         .btn-generate-qr {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
             background: #1e3a8a;
-            color: white;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-generate-qr:hover {
+            background: #172e6e;
         }
 
         .qr-reveal-card {
             text-align: center;
-            border: 1px solid #dbeafe;
+            border: 1px solid #bfdbfe;
             background: #f8fafc;
         }
 
@@ -169,21 +215,21 @@
         }
 
         .qr-reveal-card h3 {
-            margin-top: 0;
+            margin: 0 0 8px;
             color: #1e3a8a;
         }
 
         .qr-reveal-card img {
             margin: 10px auto;
             padding: 10px;
-            background: white;
+            background: #ffffff;
             border-radius: 10px;
-            border: 1px solid #e5e7eb;
+            border: 1px solid #e2e8f0;
         }
 
         .flash-message {
-            padding: 14px 18px;
-            margin: 15px 0;
+            padding: 13px 16px;
+            margin: 14px 0;
             border-radius: 8px;
             font-weight: 500;
         }
@@ -201,7 +247,6 @@
         }
     </style>
 </head>
-
 <body>
 
     {% if dashboard_error %}
@@ -210,8 +255,10 @@
             <section class="clearance-card" role="alert">
                 <h1>Unable to load your dashboard</h1>
                 <p>{{ dashboard_error }}</p>
-                <a class="print-all-slip" href="{{ url_for('student_dashboard') }}">Try again</a>
-                <a class="print-all-slip" href="{{ url_for('logout') }}">Log out</a>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                    <a class="print-all-slip" href="{{ url_for('student_dashboard') }}">Try again</a>
+                    <a class="ui-btn ui-btn-outline" href="{{ url_for('logout') }}">Log out</a>
+                </div>
             </section>
         </main>
     </div>
@@ -265,74 +312,53 @@
             {% endif %}
         {% endwith %}
 
-        <!-- WELCOME SECTION -->
-
         <section class="dashboard-welcome">
-
             <h1>Student Dashboard</h1>
-
-            <p>
-                Welcome, {{ username }}!
-            </p>
-
+            <p>Welcome, {{ username }}! Track your office clearances and verification slip below.</p>
         </section>
 
+        <!-- SUMMARY ROW: STUDENT INFO + CLEARANCE DEADLINE -->
+        <div class="student-summary-grid">
+            <section class="clearance-card">
+                <div>
+                    <h2>Student Information</h2>
+                    <div class="student-meta-list">
+                        <div class="student-meta-item">
+                            <span>Student ID</span>
+                            <strong>{{ clearance.student.student_id }}</strong>
+                        </div>
+                        <div class="student-meta-item">
+                            <span>Full Name</span>
+                            <strong>{{ clearance.student.full_name }}</strong>
+                        </div>
+                        <div class="student-meta-item">
+                            <span>Enrollment Status</span>
+                            <strong>{{ clearance.student.student_status }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-        <!-- STUDENT INFORMATION -->
-
-        <section class="clearance-card">
-
-            <h2>Student Information</h2>
-
-            <div class="student-info">
-
-                <p>
-                    <strong>Student ID:</strong>
-                    {{ clearance.student.student_id }}
-                </p>
-
-                <p>
-                    <strong>Name:</strong>
-                    {{ clearance.student.full_name }}
-                </p>
-
-                <p>
-                    <strong>Student Status:</strong>
-                    {{ clearance.student.student_status }}
-                </p>
-
-                <p>
-                    <strong>Registrar Master Record:</strong>
-                    {{ clearance.student.student_status }}
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- CLEARANCE DEADLINE -->
-
-        <section class="clearance-card" aria-labelledby="clearance-deadline-heading">
-            <h2 id="clearance-deadline-heading">Clearance Deadline</h2>
-            {% if clearance.submission %}
-                <p>Submitted: {{ clearance.submission.submitted_on }}</p>
-                <p><strong>Deadline: {{ clearance.submission.deadline_on }}</strong></p>
-                <p>Five working days are counted from the day after submission. Weekends and Philippine public holidays are excluded.</p>
-            {% else %}
-                <p>Submit your clearance to start the five-working-day deadline.</p>
-                <form method="post" action="{{ url_for('submit_clearance') }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="print-all-slip" type="submit">Submit for Clearance</button>
-                </form>
-            {% endif %}
-        </section>
-
+            <section class="clearance-card" aria-labelledby="clearance-deadline-heading">
+                <div>
+                    <h2 id="clearance-deadline-heading">Clearance Deadline</h2>
+                    {% if clearance.submission %}
+                        <p style="margin:0; font-size:0.9rem; color:var(--dnsc-muted);">Submitted on {{ clearance.submission.submitted_on }}</p>
+                        <div class="deadline-highlight">Target Deadline: {{ clearance.submission.deadline_on }}</div>
+                        <p class="deadline-note">Five working days counted from the day after submission, excluding weekends and Philippine public holidays.</p>
+                    {% else %}
+                        <p style="margin:0 0 12px; color:var(--dnsc-muted);">Submit your clearance to start the five-working-day processing window.</p>
+                        <form method="post" action="{{ url_for('submit_clearance') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="print-all-slip" type="submit">Submit for Clearance</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
 
         <!-- UNIFIED OFFICE CLEARANCE DETAILS CARD -->
-
         <section class="clearance-card" id="office-clearance">
-
             <div class="clearance-card-header">
                 <div class="clearance-card-title">
                     <h2>Office Clearance Details</h2>
@@ -351,7 +377,7 @@
                     <button
                         type="button"
                         id="generate-qr-btn"
-                        class="btn-action btn-generate-qr"
+                        class="btn-generate-qr"
                         aria-expanded="false"
                         aria-controls="qr-display-card"
                     >
@@ -412,12 +438,9 @@
                     </div>
                 {% endif %}
             </div>
-
         </section>
 
-
         <!-- QR CODE DISPLAY CARD (SHOWN BELOW UNIFIED CARD ON CLICK) -->
-
         <section class="clearance-card qr-reveal-card" id="qr-display-card" hidden aria-live="polite">
             <h3>Clearance Verification QR Code</h3>
             <img
@@ -427,19 +450,13 @@
                 width="190"
                 height="190"
             >
-            <p>Scan to view all clearance information</p>
+            <p style="margin:6px 0 0; color:var(--dnsc-muted); font-size:0.9rem;">Scan with any smartphone camera to view live clearance status.</p>
         </section>
 
-
-        <!-- FOOTER MESSAGE -->
-
-        <section class="dashboard-section">
-
-            <p>
-                If you have questions regarding your clearance,
-                please contact the respective office.
+        <section style="margin-top: 12px;">
+            <p style="font-size:0.88rem; color:var(--dnsc-muted);">
+                Need help resolving a HOLD? Contact the respective office directly with your Student ID.
             </p>
-
         </section>
 
     </main>

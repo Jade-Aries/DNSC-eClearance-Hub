@@ -3,13 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Login | DNSC e-Clearance Hub</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Sign In | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .login-helper-note {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #f4f8f6;
+            border: 1px solid var(--dnsc-border);
+            font-size: 0.85rem;
+            color: var(--dnsc-muted);
+            line-height: 1.45;
+        }
+        .dnsc-login-links {
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
 </head>
-
 <body class="dnsc-login-body">
     <main class="dnsc-login-shell">
         <section class="dnsc-login-left">
@@ -20,32 +32,32 @@
             >
             <p class="dnsc-login-college">DAVAO DEL NORTE STATE COLLEGE</p>
             <h1>DNSC e-Clearance Hub</h1>
-            <p class="dnsc-login-tagline">Your centralized digital clearance system.</p>
+            <p class="dnsc-login-tagline">Centralized student clearance tracking and digital verification.</p>
         </section>
 
         <section class="dnsc-login-right">
             <form class="dnsc-login-card" method="POST" action="{{ url_for('login') }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="dnsc-login-heading">
                     <h2>Welcome back</h2>
-                    <p>Sign in to access your clearance account.</p>
+                    <p>Sign in to access your clearance dashboard.</p>
                 </div>
 
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
                         {% for category, message in messages %}
-                            <div class="alert {{ category }}">{{ message }}</div>
+                            <div class="alert {{ category }}" role="status">{{ message }}</div>
                         {% endfor %}
                     {% endif %}
                 {% endwith %}
 
                 <div class="dnsc-login-field">
-                    <label for="login_value">Student ID / Username</label>
+                    <label for="login_value">Student ID or Username</label>
                     <input
                         type="text"
                         id="login_value"
                         name="login_value"
-                        placeholder="Enter student ID or username"
+                        placeholder="e.g., 2023-01234 or username"
                         required
                         autocomplete="username"
                     >
@@ -65,9 +77,12 @@
 
                 <button type="submit" class="dnsc-login-button">Sign in</button>
 
+                <p class="login-helper-note">
+                    Students may sign in with their Student ID or registered username. Contact the System Administrator if you need a password reset.
+                </p>
+
                 <div class="dnsc-login-links">
-                    <a href="#">Forgot password</a>
-                    <a href="#">Help / Support</a>
+                    <a href="{{ url_for('index') }}">&larr; Back to Home</a>
                 </div>
             </form>
         </section>
