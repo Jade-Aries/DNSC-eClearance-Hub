@@ -3234,3 +3234,42 @@ body {
 .password-input-wrap button.password-toggle-btn svg[hidden] {
     display: none !important;
 }
+/* =========================================================
+   COMPACT USER MANAGEMENT SUBMIT BUTTON
+   ========================================================= */
+body.admin-page-body .account-register-card .account-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #eef2ef;
+}
+
+body.admin-page-body .account-register-card button.account-create-button {
+    width: auto !important;
+    min-width: 160px;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 10px 24px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    background-color: #087a55 !important;
+    color: #ffffff !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    box-shadow: 0 1px 3px rgba(8, 122, 85, 0.22) !important;
+    cursor: pointer;
+}
+
+body.admin-page-body .account-register-card button.account-create-button:hover {
+    background-color: #066143 !important;
+}
+
+@media (max-width: 480px) {
+    body.admin-page-body .account-register-card button.account-create-button {
+        width: 100% !important;
+    }
+}
