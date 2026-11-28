@@ -10,6 +10,7 @@
 {% include "partials/admin_sidebar.html" %}
 <div class="app-shell">
     <header class="app-topbar">
+            <button type="button" class="mobile-menu-trigger" aria-label="Open navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <div><span class="topbar-title">Clearance</span><span class="topbar-breadcrumb">Home / Clearance</span></div>
         <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>
     </header>

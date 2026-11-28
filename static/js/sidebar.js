@@ -1,109 +1,115 @@
 (() => {
-    const sidebar = document.querySelector(".app-sidebar");
-    const toggle = sidebar?.querySelector(".sidebar-toggle");
-    if (!sidebar || !toggle) return;
+    const initSidebar = () => {
+        const sidebar = document.querySelector(".app-sidebar");
+        const toggle = sidebar?.querySelector(".sidebar-toggle");
+        if (!sidebar || !toggle) return;
 
-    const storageKey = "dnsc-sidebar-collapsed";
-    const mobileQuery = window.matchMedia("(max-width: 760px)");
+        const storageKey = "dnsc-sidebar-collapsed";
+        const mobileQuery = window.matchMedia("(max-width: 760px)");
 
-    // Create backdrop overlay once for mobile drawer mode
-    let backdrop = document.querySelector(".mobile-sidebar-backdrop");
-    if (!backdrop) {
-        backdrop = document.createElement("div");
-        backdrop.className = "mobile-sidebar-backdrop";
-        backdrop.setAttribute("aria-hidden", "true");
-        document.body.appendChild(backdrop);
-    }
-
-    // Create topbar mobile menu trigger button so drawer can be opened when closed
-    const topbar = document.querySelector(".app-topbar");
-    let mobileOpenBtn = topbar?.querySelector(".mobile-menu-trigger");
-    if (topbar && !mobileOpenBtn) {
-        mobileOpenBtn = document.createElement("button");
-        mobileOpenBtn.type = "button";
-        mobileOpenBtn.className = "mobile-menu-trigger";
-        mobileOpenBtn.setAttribute("aria-label", "Open navigation menu");
-        mobileOpenBtn.setAttribute("aria-expanded", "false");
-        mobileOpenBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-        topbar.insertBefore(mobileOpenBtn, topbar.firstChild);
-    }
-
-    const setMobileOpen = (open) => {
-        const active = Boolean(open && mobileQuery.matches);
-        document.body.classList.toggle("mobile-sidebar-open", active);
-        if (mobileOpenBtn) {
-            mobileOpenBtn.setAttribute("aria-expanded", String(active));
+        let backdrop = document.querySelector(".mobile-sidebar-backdrop");
+        if (!backdrop) {
+            backdrop = document.createElement("div");
+            backdrop.className = "mobile-sidebar-backdrop";
+            backdrop.setAttribute("aria-hidden", "true");
+            document.body.appendChild(backdrop);
         }
-        toggle.setAttribute("aria-expanded", String(active));
-        toggle.setAttribute("aria-label", "Close navigation menu");
-        toggle.title = "Close navigation menu";
-    };
 
-    const setDesktopCollapsed = (collapsed) => {
-        document.body.classList.toggle("sidebar-collapsed", collapsed);
-        toggle.setAttribute("aria-expanded", String(!collapsed));
-        toggle.setAttribute("aria-label", collapsed ? "Open sidebar" : "Close sidebar");
-        toggle.title = collapsed ? "Open sidebar" : "Close sidebar";
-    };
-
-    let collapsed = false;
-    try {
-        collapsed = localStorage.getItem(storageKey) === "true";
-    } catch (error) {
-        console.error("Unable to read the sidebar preference.", error);
-    }
-
-    const syncMode = () => {
-        if (mobileQuery.matches) {
-            document.body.classList.remove("sidebar-collapsed");
-            setMobileOpen(false);
-        } else {
-            setMobileOpen(false);
-            setDesktopCollapsed(collapsed);
+        const topbar = document.querySelector(".app-topbar");
+        let mobileOpenBtn = topbar?.querySelector(".mobile-menu-trigger");
+        if (topbar && !mobileOpenBtn) {
+            mobileOpenBtn = document.createElement("button");
+            mobileOpenBtn.type = "button";
+            mobileOpenBtn.className = "mobile-menu-trigger";
+            mobileOpenBtn.setAttribute("aria-label", "Open navigation menu");
+            mobileOpenBtn.setAttribute("aria-expanded", "false");
+            mobileOpenBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+            topbar.insertBefore(mobileOpenBtn, topbar.firstChild);
         }
-    };
 
-    syncMode();
+        const setMobileOpen = (open) => {
+            const active = Boolean(open && mobileQuery.matches);
+            document.body.classList.toggle("mobile-sidebar-open", active);
+            if (mobileOpenBtn) {
+                mobileOpenBtn.setAttribute("aria-expanded", String(active));
+            }
+            toggle.setAttribute("aria-expanded", String(active));
+            toggle.setAttribute("aria-label", "Close navigation menu");
+            toggle.title = "Close navigation menu";
+        };
 
-    mobileOpenBtn?.addEventListener("click", () => {
-        setMobileOpen(!document.body.classList.contains("mobile-sidebar-open"));
-    });
+        const setDesktopCollapsed = (collapsed) => {
+            document.body.classList.toggle("sidebar-collapsed", collapsed);
+            toggle.setAttribute("aria-expanded", String(!collapsed));
+            toggle.setAttribute("aria-label", collapsed ? "Open sidebar" : "Close sidebar");
+            toggle.title = collapsed ? "Open sidebar" : "Close sidebar";
+        };
 
-    backdrop.addEventListener("click", () => {
-        setMobileOpen(false);
-    });
-
-    toggle.addEventListener("click", () => {
-        if (mobileQuery.matches) {
-            setMobileOpen(false);
-            return;
-        }
-        collapsed = !document.body.classList.contains("sidebar-collapsed");
-        setDesktopCollapsed(collapsed);
+        let collapsed = false;
         try {
-            localStorage.setItem(storageKey, String(collapsed));
+            collapsed = localStorage.getItem(storageKey) === "true";
         } catch (error) {
-            console.error("Unable to save the sidebar preference.", error);
+            console.error("Unable to read the sidebar preference.", error);
         }
-    });
 
-    sidebar.querySelectorAll(".sidebar-nav a, .sidebar-logout").forEach((link) => {
-        link.addEventListener("click", () => {
+        const syncMode = () => {
             if (mobileQuery.matches) {
+                document.body.classList.remove("sidebar-collapsed");
+                setMobileOpen(false);
+            } else {
+                setMobileOpen(false);
+                setDesktopCollapsed(collapsed);
+            }
+        };
+
+        syncMode();
+
+        mobileOpenBtn?.addEventListener("click", () => {
+            setMobileOpen(!document.body.classList.contains("mobile-sidebar-open"));
+        });
+
+        backdrop.addEventListener("click", () => {
+            setMobileOpen(false);
+        });
+
+        toggle.addEventListener("click", () => {
+            if (mobileQuery.matches) {
+                setMobileOpen(false);
+                return;
+            }
+            collapsed = !document.body.classList.contains("sidebar-collapsed");
+            setDesktopCollapsed(collapsed);
+            try {
+                localStorage.setItem(storageKey, String(collapsed));
+            } catch (error) {
+                console.error("Unable to save the sidebar preference.", error);
+            }
+        });
+
+        sidebar.querySelectorAll(".sidebar-nav a, .sidebar-logout").forEach((link) => {
+            link.addEventListener("click", () => {
+                if (mobileQuery.matches) {
+                    setMobileOpen(false);
+                }
+            });
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && document.body.classList.contains("mobile-sidebar-open")) {
                 setMobileOpen(false);
             }
         });
-    });
 
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && document.body.classList.contains("mobile-sidebar-open")) {
-            setMobileOpen(false);
+        if (typeof mobileQuery.addEventListener === "function") {
+            mobileQuery.addEventListener("change", syncMode);
+        } else if (typeof mobileQuery.addListener === "function") {
+            mobileQuery.addListener(syncMode);
         }
-    });
+    };
 
-    if (typeof mobileQuery.addEventListener === "function") {
-        mobileQuery.addEventListener("change", syncMode);
-    } else if (typeof mobileQuery.addListener === "function") {
-        mobileQuery.addListener(syncMode);
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initSidebar, { once: true });
+    } else {
+        initSidebar();
     }
 })();
