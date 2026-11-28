@@ -6,6 +6,59 @@
     <title>Student Dashboard | DNSC e-Clearance Hub</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
+        .dashboard-welcome.welcome-hero {
+            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, #f4faf7 100%);
+            border: 1px solid #d5e5dc;
+            border-left: 5px solid var(--dnsc-forest, #087a55);
+            border-radius: 14px;
+            padding: 22px 26px;
+            margin: 16px 0 18px;
+            box-shadow: 0 2px 10px rgba(18, 61, 46, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .welcome-hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--dnsc-forest, #087a55);
+            margin-bottom: 6px;
+        }
+
+        .dashboard-welcome.welcome-hero h1 {
+            margin: 0 0 6px;
+            font-size: 1.5rem;
+            line-height: 1.25;
+            color: #123d2e;
+        }
+
+        .dashboard-welcome.welcome-hero p {
+            margin: 0;
+            font-size: 0.94rem;
+            color: #4b5d54;
+            line-height: 1.5;
+        }
+
+        .welcome-id-pill {
+            background: #e6f4ee;
+            color: #087a55;
+            border: 1px solid #bfe3d3;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
         .clearance-card {
             background: #ffffff;
             padding: 24px;
@@ -312,9 +365,17 @@
             {% endif %}
         {% endwith %}
 
-        <section class="dashboard-welcome">
-            <h1>Student Dashboard</h1>
-            <p>Welcome, {{ (student.full_name.split()[0] if student and student.full_name and student.full_name.strip() else username) }}! Track your office clearances and verification slip below.</p>
+        {% set full_name_val = (clearance.student.full_name if clearance and clearance.student and clearance.student.full_name else '') %}
+        {% set first_name_val = (full_name_val.strip().split()[0] if full_name_val.strip() else username) %}
+        <section class="dashboard-welcome welcome-hero" aria-label="Student welcome">
+            <div>
+                <div class="welcome-hero-eyebrow">Student Portal</div>
+                <h1>Welcome back, {{ first_name_val }}!</h1>
+                <p>Track your office clearance statuses, target processing deadline, and verification slip below.</p>
+            </div>
+            {% if clearance and clearance.student and clearance.student.student_id %}
+            <span class="welcome-id-pill">ID: {{ clearance.student.student_id }}</span>
+            {% endif %}
         </section>
 
         <!-- SUMMARY ROW: STUDENT INFO + CLEARANCE DEADLINE -->
