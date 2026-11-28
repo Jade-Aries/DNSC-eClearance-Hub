@@ -3474,3 +3474,41 @@ body.admin-page-body .account-register-card button.account-create-button:hover {
         pointer-events: auto;
     }
 }
+
+@media (max-width: 760px) {
+    .app-topbar {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+    }
+
+    .app-topbar > div:first-of-type {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .topbar-user {
+        margin-left: auto !important;
+        flex-shrink: 0;
+    }
+
+    button.mobile-menu-trigger,
+    .app-topbar button.mobile-menu-trigger {
+        display: inline-grid !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        place-items: center !important;
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        min-height: 40px !important;
+        border-radius: 9px !important;
+        border: 1px solid #147452 !important;
+        background: #e6f4ee !important;
+        color: #0e543b !important;
+        cursor: pointer !important;
+        padding: 0 !important;
+    }
+}
