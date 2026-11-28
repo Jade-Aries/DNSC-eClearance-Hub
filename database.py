@@ -81,6 +81,26 @@ def _needs_schema_rebuild(conn: sqlite3.Connection) -> bool:
     return "AUTOINCREMENT" not in ddl or "REFERENCES" not in ddl
 
 
+def _ensure_student_profile_columns(conn: sqlite3.Connection) -> None:
+    if "students" not in _existing_tables(conn):
+        return
+    existing_cols = {
+        row[1].lower()
+        for row in conn.execute("PRAGMA table_info(students)").fetchall()
+    }
+    extra_cols = (
+        ("phone_number", "TEXT"),
+        ("section", "TEXT"),
+        ("address", "TEXT"),
+        ("emergency_contact_name", "TEXT"),
+        ("emergency_contact_phone", "TEXT"),
+        ("bio", "TEXT"),
+    )
+    for col_name, col_type in extra_cols:
+        if col_name not in existing_cols:
+            conn.execute(f'ALTER TABLE "students" ADD COLUMN "{col_name}" {col_type};')
+
+
 def _backfill_normalized_values(conn: sqlite3.Connection) -> None:
     tables = _existing_tables(conn)
     if "students" in tables:
@@ -293,6 +313,7 @@ def _migrate_schema_integrity(conn: sqlite3.Connection) -> None:
             for tbl in legacy_tables:
                 conn.execute(f'DROP TABLE "_legacy_{tbl}";')
 
+        _ensure_student_profile_columns(conn)
         _backfill_normalized_values(conn)
         conn.commit()
     except Exception:

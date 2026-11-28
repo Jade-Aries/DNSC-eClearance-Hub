@@ -1358,7 +1358,7 @@ def audit_logs():
 # STUDENT DASHBOARD
 # =========================
 
-@app.route("/student/profile")
+@app.route("/student/profile", methods=["GET", "POST"])
 @require_roles("student")
 def student_profile():
 
@@ -1370,18 +1370,110 @@ def student_profile():
         return redirect(url_for("dashboard"))
 
     student_id = session.get("student_id")
-    conn = get_connection()
 
+    if request.method == "POST":
+        import re as _re
+
+        email = (request.form.get("email") or "").strip()
+        phone_number = (request.form.get("phone_number") or "").strip()
+        section = (request.form.get("section") or "").strip().upper()
+        address = (request.form.get("address") or "").strip()
+        emergency_contact_name = (request.form.get("emergency_contact_name") or "").strip()
+        emergency_contact_phone = (request.form.get("emergency_contact_phone") or "").strip()
+        bio = (request.form.get("bio") or "").strip()
+
+        if email and (len(email) > 120 or not _re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email)):
+            flash("Please enter a valid email address.", "error")
+            return redirect(url_for("student_profile", edit="1"))
+
+        phone_pattern = _re.compile(r"^[0-9+()\-\s]{7,25}$")
+        if phone_number and not phone_pattern.match(phone_number):
+            flash("Please enter a valid mobile or contact number (7–25 digits/symbols).", "error")
+            return redirect(url_for("student_profile", edit="1"))
+
+        if emergency_contact_phone and not phone_pattern.match(emergency_contact_phone):
+            flash("Please enter a valid emergency contact number (7–25 digits/symbols).", "error")
+            return redirect(url_for("student_profile", edit="1"))
+
+        if len(section) > 40:
+            flash("Section/Block must be 40 characters or fewer.", "error")
+            return redirect(url_for("student_profile", edit="1"))
+
+        if len(address) > 250:
+            flash("Address must be 250 characters or fewer.", "error")
+            return redirect(url_for("student_profile", edit="1"))
+
+        if len(emergency_contact_name) > 100:
+            flash("Emergency contact name must be 100 characters or fewer.", "error")
+            return redirect(url_for("student_profile", edit="1"))
+
+        if len(bio) > 300:
+            flash("Additional notes must be 300 characters or fewer.", "error")
+            return redirect(url_for("student_profile", edit="1"))
+
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE students
+                    SET email = %s,
+                        phone_number = %s,
+                        section = %s,
+                        address = %s,
+                        emergency_contact_name = %s,
+                        emergency_contact_phone = %s,
+                        bio = %s
+                    WHERE student_id = %s
+                    """,
+                    (
+                        email or None,
+                        phone_number or None,
+                        section or None,
+                        address or None,
+                        emergency_contact_name or None,
+                        emergency_contact_phone or None,
+                        bio or None,
+                        student_id,
+                    ),
+                )
+                try:
+                    cur.execute(
+                        """
+                        INSERT INTO audit_logs (actor, action, student_id, reason)
+                        VALUES (%s, %s, %s, %s)
+                        """,
+                        (
+                            session.get("user_id"),
+                            "UPDATE_STUDENT_PROFILE",
+                            student_id,
+                            "Student updated contact and supplementary profile details.",
+                        ),
+                    )
+                except Exception:
+                    pass
+            conn.commit()
+            flash("Your profile details have been updated.", "success")
+            return redirect(url_for("student_profile"))
+        except Exception:
+            conn.rollback()
+            flash("Unable to update profile details right now. Please try again.", "error")
+            return redirect(url_for("student_profile", edit="1"))
+        finally:
+            conn.close()
+
+    conn = get_connection()
     try:
         with conn.cursor() as cur:
             cur.execute("""
                 SELECT student_id, full_name, program, year_level,
-                       email, student_status
+                       email, student_status, phone_number, section,
+                       address, emergency_contact_name,
+                       emergency_contact_phone, bio
                 FROM students
                 WHERE student_id = %s
             """, (student_id,))
             student = cur.fetchone()
-
     finally:
         conn.close()
 
@@ -1389,18 +1481,27 @@ def student_profile():
         flash("Student profile not found.", "error")
         return redirect(url_for("student_dashboard"))
 
-    name_parts = student[1].split(" ", 1)
+    full_name = (student[1] or "").strip()
+    name_parts = full_name.split(" ", 1) if full_name else ["Student", ""]
     return render_template(
         "student_profile.html",
         username=session.get("username"),
+        edit_mode=(request.args.get("edit") == "1"),
         student={
             "student_id": student[0],
+            "full_name": full_name,
             "first_name": name_parts[0],
             "last_name": name_parts[1] if len(name_parts) > 1 else "",
             "program": student[2],
             "year_level": student[3],
-            "email": student[4],
-            "student_status": student[5]
+            "email": student[4] or "",
+            "student_status": student[5],
+            "phone_number": student[6] or "",
+            "section": student[7] or "",
+            "address": student[8] or "",
+            "emergency_contact_name": student[9] or "",
+            "emergency_contact_phone": student[10] or "",
+            "bio": student[11] or "",
         }
     )
 

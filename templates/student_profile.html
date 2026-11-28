@@ -26,82 +26,184 @@
 
 <div class="app-shell">
     <header class="app-topbar">
-            <button type="button" class="mobile-menu-trigger" aria-label="Open navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button type="button" class="mobile-menu-trigger" aria-label="Open navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <div>
             <span class="topbar-title">Profile</span>
             <span class="topbar-breadcrumb">Home / Profile</span>
         </div>
         {% include "_notifications.html" %}
-            <div class="topbar-user">
-            <span class="topbar-avatar">{{ student.first_name[0] }}</span>
+        <div class="topbar-user">
+            <span class="topbar-avatar">{{ student.first_name[0] if student.first_name else 'S' }}</span>
             <div><strong>{{ student.first_name }} {{ student.last_name }}</strong><small>Student</small></div>
         </div>
     </header>
 
     <main class="app-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}" role="status" style="margin-bottom:14px;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
         <section class="dashboard-welcome" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <div>
                 <h1>My Profile</h1>
-                <p>Official student record synchronized with the Registrar.</p>
+                <p>View your official Registrar record and manage your contact &amp; emergency details.</p>
             </div>
-            <a href="{{ url_for('student_dashboard') }}" class="ui-btn ui-btn-outline">&larr; Back to Dashboard</a>
-        </section>
-
-        <section class="clearance-card">
-            <h2>Personal Information</h2>
-            <div class="profile-grid">
-                <div><label>First name</label><strong>{{ student.first_name }}</strong></div>
-                <div><label>Last name</label><strong>{{ student.last_name or "N/A" }}</strong></div>
-                <div><label>Email address</label><strong>{{ student.email or "N/A" }}</strong></div>
-                <div><label>Student ID</label><strong>{{ student.student_id }}</strong></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="toggleEditProfileBtn" class="ui-btn ui-btn-primary">
+                    {% if edit_mode %}Cancel Editing{% else %}Edit Contact &amp; Details{% endif %}
+                </button>
+                <a href="{{ url_for('student_dashboard') }}" class="ui-btn ui-btn-outline">&larr; Back to Dashboard</a>
             </div>
         </section>
 
         <section class="clearance-card">
-            <h2>Academic &amp; Account Details</h2>
-            <div class="profile-grid">
-                <div><label>Program</label><strong>{{ student.program or "N/A" }}</strong></div>
-                <div><label>Year level</label><strong>{{ student.year_level or "N/A" }}</strong></div>
-                <div><label>Student status</label><strong>{{ student.student_status or "N/A" }}</strong></div>
-                <div><label>Account Role</label><strong>Student</strong></div>
+            <div class="profile-section-head">
+                <div>
+                    <h2>Official Registrar Record</h2>
+                    <p class="profile-section-sub">Core academic records are maintained by the Office of the Registrar.</p>
+                </div>
+                <span class="profile-lock-badge">Registrar Verified &bull; Read-Only</span>
             </div>
+            <div class="profile-grid">
+                <div class="profile-meta-item"><label>Student ID</label><strong>{{ student.student_id }}</strong></div>
+                <div class="profile-meta-item"><label>First Name</label><strong>{{ student.first_name }}</strong></div>
+                <div class="profile-meta-item"><label>Last Name</label><strong>{{ student.last_name or "N/A" }}</strong></div>
+                <div class="profile-meta-item"><label>Enrollment Status</label><strong>{{ student.student_status or "ACTIVE" }}</strong></div>
+                <div class="profile-meta-item"><label>Program</label><strong>{{ student.program or "N/A" }}</strong></div>
+                <div class="profile-meta-item"><label>Year Level</label><strong>{{ student.year_level or "N/A" }}</strong></div>
+                <div class="profile-meta-item"><label>Section / Block</label><strong>{{ student.section or "Not specified" }}</strong></div>
+                <div class="profile-meta-item"><label>Account Role</label><strong>Student</strong></div>
+            </div>
+        </section>
+
+        <section class="clearance-card">
+            <div class="profile-section-head">
+                <div>
+                    <h2>Contact &amp; Supplementary Details</h2>
+                    <p class="profile-section-sub">Keep your contact number, address, and emergency contact up to date for office coordination.</p>
+                </div>
+                <span class="profile-edit-badge">Student Editable</span>
+            </div>
+
+            <!-- READ-ONLY SUMMARY VIEW -->
+            <div id="profileDetailsView" {% if edit_mode %}hidden{% endif %}>
+                <div class="profile-grid profile-grid-3">
+                    <div class="profile-meta-item">
+                        <label>Email Address</label>
+                        <strong>{{ student.email or "Not provided" }}</strong>
+                    </div>
+                    <div class="profile-meta-item">
+                        <label>Mobile / Contact Number</label>
+                        <strong>{{ student.phone_number or "Not provided" }}</strong>
+                    </div>
+                    <div class="profile-meta-item">
+                        <label>Section / Block</label>
+                        <strong>{{ student.section or "Not provided" }}</strong>
+                    </div>
+                    <div class="profile-meta-item">
+                        <label>Emergency Contact Person</label>
+                        <strong>{{ student.emergency_contact_name or "Not provided" }}</strong>
+                    </div>
+                    <div class="profile-meta-item">
+                        <label>Emergency Contact Number</label>
+                        <strong>{{ student.emergency_contact_phone or "Not provided" }}</strong>
+                    </div>
+                    <div class="profile-meta-item">
+                        <label>Present / Home Address</label>
+                        <strong>{{ student.address or "Not provided" }}</strong>
+                    </div>
+                </div>
+                <div class="profile-meta-item" style="margin-top:16px;">
+                    <label>Additional Details / Student Affiliations</label>
+                    <strong>{{ student.bio or "No additional details added yet. Click 'Edit Contact & Details' to add organization, scholarship, or contact notes." }}</strong>
+                </div>
+            </div>
+
+            <!-- EDITABLE FORM VIEW -->
+            <form id="profileDetailsForm" method="POST" action="{{ url_for('student_profile') }}" {% if not edit_mode %}hidden{% endif %}>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="profile-edit-grid">
+                    <div class="profile-field-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" maxlength="120" value="{{ student.email }}" placeholder="student@dnsc.edu.ph">
+                    </div>
+
+                    <div class="profile-field-group">
+                        <label for="phone_number">Mobile / Contact Number</label>
+                        <input type="text" id="phone_number" name="phone_number" maxlength="25" value="{{ student.phone_number }}" placeholder="e.g., 0917-123-4567">
+                    </div>
+
+                    <div class="profile-field-group">
+                        <label for="section">Section / Block</label>
+                        <input type="text" id="section" name="section" maxlength="40" value="{{ student.section }}" placeholder="e.g., BSIT-3A">
+                    </div>
+
+                    <div class="profile-field-group">
+                        <label for="emergency_contact_name">Emergency Contact Person</label>
+                        <input type="text" id="emergency_contact_name" name="emergency_contact_name" maxlength="100" value="{{ student.emergency_contact_name }}" placeholder="Parent or Guardian Full Name">
+                    </div>
+
+                    <div class="profile-field-group">
+                        <label for="emergency_contact_phone">Emergency Contact Number</label>
+                        <input type="text" id="emergency_contact_phone" name="emergency_contact_phone" maxlength="25" value="{{ student.emergency_contact_phone }}" placeholder="e.g., 0918-765-4321">
+                    </div>
+
+                    <div class="profile-field-group">
+                        <label for="address">Present / Home Address</label>
+                        <input type="text" id="address" name="address" maxlength="250" value="{{ student.address }}" placeholder="Barangay, City/Municipality, Province">
+                    </div>
+                </div>
+
+                <div class="profile-field-group" style="margin-top:16px;">
+                    <label for="bio">Additional Details / Student Affiliations (Optional)</label>
+                    <textarea id="bio" name="bio" rows="3" maxlength="300" placeholder="Add student organization, scholarship, or helpful notes for clearance offices (max 300 characters)">{{ student.bio }}</textarea>
+                </div>
+
+                <div class="profile-form-actions">
+                    <button type="submit" class="ui-btn ui-btn-primary">Save Profile Details</button>
+                    <button type="button" id="cancelEditProfileBtn" class="ui-btn ui-btn-outline">Cancel</button>
+                </div>
+            </form>
         </section>
     </main>
 </div>
+
+<script>
+(function () {
+    const toggleBtn = document.getElementById("toggleEditProfileBtn");
+    const cancelBtn = document.getElementById("cancelEditProfileBtn");
+    const viewBox = document.getElementById("profileDetailsView");
+    const formBox = document.getElementById("profileDetailsForm");
+
+    if (!toggleBtn || !viewBox || !formBox) return;
+
+    const setEditing = (editing) => {
+        viewBox.hidden = editing;
+        formBox.hidden = !editing;
+        toggleBtn.textContent = editing ? "Cancel Editing" : "Edit Contact & Details";
+        if (editing) {
+            const firstInput = formBox.querySelector("input:not([type='hidden'])");
+            if (firstInput) firstInput.focus();
+        }
+    };
+
+    toggleBtn.addEventListener("click", () => {
+        setEditing(formBox.hidden);
+    });
+
+    if (cancelBtn) {
+        cancelBtn.addEventListener("click", () => {
+            setEditing(false);
+        });
+    }
+})();
+</script>
 </body>
 </html>
-
-<style>
-/* =========================================================
-   PREVENT LONG EMAIL / VALUE OVERFLOW IN PROFILE CARDS
-   ========================================================= */
-.student-meta-list,
-.profile-meta-grid,
-.info-grid {
-    min-width: 0;
-}
-
-.student-meta-item,
-.profile-meta-item,
-.info-item {
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-}
-
-.student-meta-item strong,
-.student-meta-item span,
-.student-meta-item p,
-.profile-meta-item strong,
-.profile-meta-item span,
-.profile-meta-item p,
-.info-item strong,
-.info-item span,
-.info-item p {
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
-</style>
