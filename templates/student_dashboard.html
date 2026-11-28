@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,10 +20,10 @@
 
         .status-badge {
             display: inline-block;
-            padding: 10px 18px;
+            padding: 7px 15px;
             border-radius: 25px;
+            font-size: 0.85rem;
             font-weight: bold;
-            margin: 10px 0;
         }
 
         .status-cleared {
@@ -42,27 +41,75 @@
             color: #856404;
         }
 
-        .office-card {
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            padding: 18px;
-            margin: 15px 0;
+        .clearance-card-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
         }
 
-        .office-card h3 {
-            margin-top: 0;
+        .clearance-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .clearance-card-title h2 {
+            margin: 0;
+        }
+
+        .clearance-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .office-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .office-item {
+            padding: 18px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .office-item:last-child {
+            border-bottom: none;
+            padding-bottom: 4px;
+        }
+
+        .office-item-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .office-item-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
         }
 
         .office-reason {
-            margin-top: 10px;
-            color: #555;
+            margin: 10px 0 0;
+            color: #4b5563;
+            line-height: 1.5;
         }
 
-        .missing-office {
-            background: #fff3cd;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 15px;
+        .record-details-label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #6b7280;
+            margin-bottom: 3px;
         }
 
         .student-info {
@@ -73,32 +120,65 @@
             margin-top: 25px;
         }
 
-        .slip-link {
-            display: inline-block;
-            margin-top: 12px;
-            padding: 9px 14px;
-            background: #1e3a8a;
-            color: white;
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
             border-radius: 6px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
             text-decoration: none;
+            transition: opacity 0.15s ease;
+        }
+
+        .btn-action:hover {
+            opacity: 0.92;
         }
 
         .print-all-slip {
-            display: inline-block;
-            margin: 10px 0 20px;
-            padding: 12px 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
             background: #087a55;
             color: white;
+            border: none;
             border-radius: 6px;
             text-decoration: none;
+            font-size: 0.95rem;
             font-weight: bold;
+            cursor: pointer;
         }
 
-        .office-card-grid {
-            display: grid;
-            grid-template-columns: 1fr 150px;
-            gap: 20px;
-            align-items: center;
+        .btn-generate-qr {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .qr-reveal-card {
+            text-align: center;
+            border: 1px solid #dbeafe;
+            background: #f8fafc;
+        }
+
+        .qr-reveal-card[hidden] {
+            display: none;
+        }
+
+        .qr-reveal-card h3 {
+            margin-top: 0;
+            color: #1e3a8a;
+        }
+
+        .qr-reveal-card img {
+            margin: 10px auto;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
         }
 
         .flash-message {
@@ -231,64 +311,7 @@
         </section>
 
 
-        <!-- OVERALL CLEARANCE STATUS -->
-
-        <section class="clearance-card">
-
-            <h2>Overall Clearance Status</h2>
-
-            {% if clearance.overall_status == "CLEARED" %}
-
-                <span class="status-badge status-cleared">
-                    {{ clearance.overall_status }}
-                </span>
-
-                <p>
-                    Congratulations! You have completed
-                    all required office clearances.
-                </p>
-
-            {% elif clearance.overall_status == "HOLD" %}
-
-                <span class="status-badge status-hold">
-                    {{ clearance.overall_status }}
-                </span>
-
-                <p>
-                    You still have outstanding obligations
-                    with one or more offices.
-                </p>
-
-            {% elif clearance.overall_status == "PENDING" %}
-
-                <span class="status-badge status-pending">
-                    {{ clearance.overall_status }}
-                </span>
-
-                <p>
-                    Your clearance is incomplete.
-                    Some office records are still missing.
-                </p>
-
-            {% else %}
-
-                <span class="status-badge">
-                    {{ clearance.overall_status }}
-                </span>
-
-            {% endif %}
-
-            <div style="text-align: center; margin-top: 20px;">
-                <img
-                    src="{{ url_for('student_clearance_qr') }}"
-                    alt="Student clearance QR code"
-                    width="180"
-                    height="180"
-                >
-                <p>Scan to view all clearance information</p>
-            </div>
-
-        </section>
+        <!-- CLEARANCE DEADLINE -->
 
         <section class="clearance-card" aria-labelledby="clearance-deadline-heading">
             <h2 id="clearance-deadline-heading">Clearance Deadline</h2>
@@ -306,95 +329,106 @@
         </section>
 
 
-        <!-- OFFICE CLEARANCE DETAILS -->
+        <!-- UNIFIED OFFICE CLEARANCE DETAILS CARD -->
 
-        <section class="dashboard-section" id="office-clearance">
+        <section class="clearance-card" id="office-clearance">
 
-            <h2>Office Clearance Details</h2>
-
-            {% if clearance.office_records %}
-                <a class="print-all-slip"
-                   href="{{ url_for('student_clearance_slip') }}">
-                    Print All Clearance Details
-                </a>
-            {% endif %}
-
-            {% for record in clearance.office_records %}
-
-                <div class="office-card">
-                    <h3>{{ record.office_name }}</h3>
-
-                    {% if record.status == "CLEARED" %}
-                        <span class="status-badge status-cleared">{{ record.status }}</span>
-                    {% elif record.status == "HOLD" %}
-                        <span class="status-badge status-hold">{{ record.status }}</span>
-                    {% elif record.status == "PENDING" %}
-                        <span class="status-badge status-pending">{{ record.status }}</span>
+            <div class="clearance-card-header">
+                <div class="clearance-card-title">
+                    <h2>Office Clearance Details</h2>
+                    {% if clearance.overall_status == "CLEARED" %}
+                        <span class="status-badge status-cleared">{{ clearance.overall_status }}</span>
+                    {% elif clearance.overall_status == "HOLD" %}
+                        <span class="status-badge status-hold">{{ clearance.overall_status }}</span>
+                    {% elif clearance.overall_status == "PENDING" %}
+                        <span class="status-badge status-pending">{{ clearance.overall_status }}</span>
                     {% else %}
-                        <span class="status-badge">{{ record.status }}</span>
+                        <span class="status-badge">{{ clearance.overall_status }}</span>
                     {% endif %}
+                </div>
 
-                    {% if record.reason %}
+                <div class="clearance-card-actions">
+                    <button
+                        type="button"
+                        id="generate-qr-btn"
+                        class="btn-action btn-generate-qr"
+                        aria-expanded="false"
+                        aria-controls="qr-display-card"
+                    >
+                        Generate QR Code
+                    </button>
+
+                    {% if clearance.office_records %}
+                        <a class="print-all-slip"
+                           href="{{ url_for('student_clearance_slip') }}">
+                            Print All Clearance Details
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="office-list">
+                {% for record in clearance.office_records %}
+                    <div class="office-item">
+                        <div class="office-item-header">
+                            <h3>{{ record.office_name }}</h3>
+
+                            {% if record.status == "CLEARED" %}
+                                <span class="status-badge status-cleared">{{ record.status }}</span>
+                            {% elif record.status == "HOLD" %}
+                                <span class="status-badge status-hold">{{ record.status }}</span>
+                            {% elif record.status == "PENDING" %}
+                                <span class="status-badge status-pending">{{ record.status }}</span>
+                            {% else %}
+                                <span class="status-badge">{{ record.status }}</span>
+                            {% endif %}
+                        </div>
+
+                        {% if record.reason %}
+                            <p class="office-reason record-details">
+                                <strong class="record-details-label">Details</strong>
+                                {{- record.reason -}}
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                {% for office in clearance.missing_offices %}
+                    <div class="office-item">
+                        <div class="office-item-header">
+                            <h3>{{ office }}</h3>
+                            <span class="status-badge status-pending">PENDING</span>
+                        </div>
                         <p class="office-reason record-details">
                             <strong class="record-details-label">Details</strong>
-                            {{- record.reason -}}
+                            {{- "No clearance record has been submitted by this office." -}}
                         </p>
-                    {% endif %}
+                    </div>
+                {% endfor %}
 
-                </div>
-
-            {% else %}
-
-                <div class="clearance-card">
-
-                    <p>
-                        No clearance records are currently available.
-                    </p>
-
-                </div>
-
-            {% endfor %}
-
-            {% for office in clearance.missing_offices %}
-                <div class="office-card">
-                    <h3>{{ office }}</h3>
-                    <span class="status-badge status-pending">PENDING</span>
-                    <p class="office-reason record-details">
-                        <strong class="record-details-label">Details</strong>
-                        {{- "No clearance record has been submitted by this office." -}}
-                    </p>
-                </div>
-            {% endfor %}
+                {% if not clearance.office_records and not clearance.missing_offices %}
+                    <div class="office-item">
+                        <p>No clearance records are currently available.</p>
+                    </div>
+                {% endif %}
+            </div>
 
         </section>
 
 
-        <!-- MISSING OFFICE RECORDS -->
+        <!-- QR CODE DISPLAY CARD (SHOWN BELOW UNIFIED CARD ON CLICK) -->
 
-        {% if clearance.missing_offices %}
-
-            <section class="missing-office">
-
-                <h3>Missing Clearance Records</h3>
-
-                <p>
-                    The following offices have not yet submitted
-                    your clearance information:
-                </p>
-
-                <ul>
-
-                    {% for office in clearance.missing_offices %}
-
-                        <li>{{ office }}</li>
-
-                    {% endfor %}
-
-                </ul>
-
-            </section>
-
-        {% endif %}
+        <section class="clearance-card qr-reveal-card" id="qr-display-card" hidden aria-live="polite">
+            <h3>Clearance Verification QR Code</h3>
+            <img
+                id="student-qr-image"
+                data-src="{{ url_for('student_clearance_qr') }}"
+                alt="Student clearance QR code"
+                width="190"
+                height="190"
+            >
+            <p>Scan to view all clearance information</p>
+        </section>
 
 
         <!-- FOOTER MESSAGE -->
@@ -410,6 +444,35 @@
 
     </main>
     </div>
+
+    <script>
+        (function () {
+            const qrButton = document.getElementById("generate-qr-btn");
+            const qrCard = document.getElementById("qr-display-card");
+            const qrImage = document.getElementById("student-qr-image");
+
+            if (!qrButton || !qrCard || !qrImage) {
+                return;
+            }
+
+            qrButton.addEventListener("click", function () {
+                const isHidden = qrCard.hasAttribute("hidden");
+                if (isHidden) {
+                    if (!qrImage.getAttribute("src")) {
+                        qrImage.setAttribute("src", qrImage.dataset.src);
+                    }
+                    qrCard.removeAttribute("hidden");
+                    qrButton.setAttribute("aria-expanded", "true");
+                    qrButton.textContent = "Hide QR Code";
+                    qrCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                } else {
+                    qrCard.setAttribute("hidden", "");
+                    qrButton.setAttribute("aria-expanded", "false");
+                    qrButton.textContent = "Generate QR Code";
+                }
+            });
+        })();
+    </script>
     {% endif %}
 
 </body>

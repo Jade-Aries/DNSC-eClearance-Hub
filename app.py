@@ -971,7 +971,11 @@ def student_dashboard():
     student_data = student_result["data"]
     records = clearance_result.get("data", [])
 
-    office_records = [
+    has_registrar = any(
+        (record.get("office_name") or "").strip().lower() == "registrar"
+        for record in records
+    )
+    default_registrar = [] if has_registrar else [
         {
             "id": None,
             "office_name": "Registrar",
@@ -979,7 +983,8 @@ def student_dashboard():
             "reason": "Student record verified in the Registrar masterlist.",
             "updated_at": None
         }
-    ] + [
+    ]
+    office_records = default_registrar + [
         {
             "id": record["id"],
             "office_name": record["office_name"],
