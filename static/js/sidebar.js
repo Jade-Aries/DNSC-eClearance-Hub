@@ -116,6 +116,7 @@
                 const detailEl = p.querySelector(".topbar-notif-detail");
                 if (listEl) listEl.hidden = false;
                 if (detailEl) detailEl.hidden = true;
+                if (allEl) allEl.hidden = true;
             });
             document.querySelectorAll(".topbar-notif-btn").forEach((b) => {
                 b.setAttribute("aria-expanded", "false");
@@ -134,10 +135,65 @@
             if (!btn || !popover || btn.dataset.notifBound === "1") return;
             btn.dataset.notifBound = "1";
 
-            const showListView = () => {
-                if (listEl) listEl.hidden = false;
-                if (detailEl) detailEl.hidden = true;
-            };
+            const seeAllLink = wrap.querySelector(".topbar-notif-see-all");
+        let allEl = wrap.querySelector(".topbar-notif-all");
+        if (!allEl && detailEl?.parentNode) {
+            allEl = document.createElement("div");
+            allEl.className = "topbar-notif-all";
+            allEl.hidden = true;
+            detailEl.parentNode.insertBefore(allEl, detailEl.nextSibling);
+        }
+
+        const showListView = () => {
+            if (listEl) listEl.hidden = false;
+            if (detailEl) detailEl.hidden = true;
+                if (allEl) allEl.hidden = true;
+            if (allEl) allEl.hidden = true;
+        };
+
+        const renderAllNotifications = () => {
+            if (!allEl || !listEl) return;
+            const items = Array.from(listEl.querySelectorAll("li"));
+            allEl.innerHTML =
+                '<button type="button" class="notif-back-btn notif-all-back">&larr; Back to recent</button>' +
+                items
+                    .map((li) => {
+                        const t = li.dataset.notifTitle || "Notification";
+                        const tm = li.dataset.notifTime || "";
+                        const d = li.dataset.notifDetail || "";
+                        return (
+                            '<div class="topbar-notif-all-item">' +
+                            '<p class="notif-detail-title"></p>' +
+                            '<small class="notif-detail-time"></small>' +
+                            '<p class="notif-detail-body"></p>' +
+                            "</div>"
+                        );
+                    })
+                    .join("");
+            const cards = allEl.querySelectorAll(".topbar-notif-all-item");
+            items.forEach((li, idx) => {
+                const card = cards[idx];
+                if (!card) return;
+                card.querySelector(".notif-detail-title").textContent = li.dataset.notifTitle || "Notification";
+                card.querySelector(".notif-detail-time").textContent = li.dataset.notifTime || "";
+                card.querySelector(".notif-detail-body").textContent = li.dataset.notifDetail || "";
+            });
+            allEl.querySelector(".notif-all-back")?.addEventListener("click", (e) => {
+                e.preventDefault();
+                showListView();
+            });
+        };
+
+        seeAllLink?.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!allEl) return;
+            renderAllNotifications();
+            if (listEl) listEl.hidden = true;
+            if (detailEl) detailEl.hidden = true;
+                if (allEl) allEl.hidden = true;
+            allEl.hidden = false;
+        });
 
             btn.addEventListener("click", (e) => {
                 e.preventDefault();
