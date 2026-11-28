@@ -68,3 +68,38 @@
 </div>
 </body>
 </html>
+
+<style>
+/* =========================================================
+   PREVENT LONG EMAIL / VALUE OVERFLOW IN PROFILE CARDS
+   ========================================================= */
+.student-meta-list,
+.profile-meta-grid,
+.info-grid {
+    min-width: 0;
+}
+
+.student-meta-item,
+.profile-meta-item,
+.info-item {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.student-meta-item strong,
+.student-meta-item span,
+.student-meta-item p,
+.profile-meta-item strong,
+.profile-meta-item span,
+.profile-meta-item p,
+.info-item strong,
+.info-item span,
+.info-item p {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+</style>
