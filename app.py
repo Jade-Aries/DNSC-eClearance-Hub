@@ -1080,6 +1080,29 @@ def submit_clearance():
 # STAFF DASHBOARD
 # =========================
 
+def _resolve_staff_first_name(user_id, username):
+    """Return the staff member's first name, or a readable display name if unset."""
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute("SELECT first_name FROM app_users WHERE id = %s", (user_id,))
+        row = cur.fetchone()
+        cur.close()
+        conn.close()
+        if row and row[0] and str(row[0]).strip():
+            return str(row[0]).strip().split()[0]
+    except Exception:
+        pass
+
+    raw = (username or "Staff").strip()
+    for suffix in ("_staff", "_2", "_1"):
+        if raw.lower().endswith(suffix) and len(raw) > len(suffix):
+            raw = raw[: -len(suffix)]
+            break
+    parts = [p for p in raw.replace("_", " ").replace(".", " ").split() if p]
+    return parts[0].capitalize() if parts else "Staff"
+
+
 @app.route("/staff/dashboard")
 @require_roles("staff")
 def staff_dashboard():
@@ -1097,6 +1120,7 @@ def staff_dashboard():
         flash("Your staff account is not assigned to an office.", "error")
         return render_template(
             "staff_dashboard.html",
+            staff_first_name=_resolve_staff_first_name(session.get("user_id"), session.get("username")),
             username=session.get("username"),
             office_name="Unassigned",
             records=[],

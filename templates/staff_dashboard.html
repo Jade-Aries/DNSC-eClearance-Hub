@@ -204,6 +204,31 @@
             padding: 36px 20px;
             color: var(--dnsc-muted);
         }
+    
+        .staff-welcome-badge {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--dnsc-forest, #087a55);
+            background: #e6f4ee;
+            border: 1px solid #bfe3d3;
+            border-radius: 999px;
+            padding: 3px 10px;
+            margin: 6px 0 8px;
+        }
+        .staff-welcome-sub {
+            margin: 0;
+            color: #4b5d54;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .staff-welcome-sub strong {
+            color: #123d2e;
+            font-weight: 700;
+        }
+
     </style>
 </head>
 <body>
@@ -255,7 +280,8 @@
         <section class="staff-header">
             <div>
                 <h1>Office Staff Dashboard</h1>
-                <p style="margin:0; color:var(--dnsc-muted);">Welcome, {{ username }}. Review and update student clearance records for your unit.</p>
+                <div class="staff-welcome-badge">Office Staff Portal</div>
+                <p class="staff-welcome-sub">Welcome back, <strong>{{ staff_first_name }}</strong>. Review and update student clearance records for your unit.</p>
                 {% if office_name == "Registrar" %}
                     <div class="registrar-exports">
                         <span style="font-size:0.85rem; font-weight:600; color:var(--dnsc-muted);">Export Master Report:</span>
