@@ -107,6 +107,43 @@
         }
     };
 
+
+    // Notification bell toggle & mark-read handler across all topbars
+    document.querySelectorAll(".topbar-notif-wrap").forEach((wrap) => {
+        const btn = wrap.querySelector(".topbar-notif-btn");
+        const popover = wrap.querySelector(".topbar-notif-popover");
+        const badge = wrap.querySelector(".topbar-notif-badge");
+        const clearBtn = wrap.querySelector(".topbar-notif-clear");
+        if (!btn || !popover) return;
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isOpen = !popover.hasAttribute("hidden");
+            document.querySelectorAll(".topbar-notif-popover").forEach((p) => {
+                p.setAttribute("hidden", "");
+            });
+            document.querySelectorAll(".topbar-notif-btn").forEach((b) => {
+                b.setAttribute("aria-expanded", "false");
+            });
+            if (!isOpen) {
+                popover.removeAttribute("hidden");
+                btn.setAttribute("aria-expanded", "true");
+            }
+        });
+
+        clearBtn?.addEventListener("click", () => {
+            badge?.classList.add("is-read");
+            wrap.querySelectorAll(".topbar-notif-list li").forEach((li) => li.classList.add("is-read"));
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest(".topbar-notif-wrap")) {
+            document.querySelectorAll(".topbar-notif-popover").forEach((p) => p.setAttribute("hidden", ""));
+            document.querySelectorAll(".topbar-notif-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+        }
+    });
+
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", initSidebar, { once: true });
     } else {
