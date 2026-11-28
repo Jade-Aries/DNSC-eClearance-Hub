@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | DNSC e-Clearance Hub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f0f4f0;
+            color: #10251a;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .account-register-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .account-register-header {
+            margin-bottom: 40px;
+        }
+
+        .account-register-header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .account-register-header p {
+            font-size: 28px;
+            color: #37594a;
+        }
+
+        .account-register-card {
+            background: white;
+            border: 1px solid #cbdacf;
+            border-radius: 25px;
+            padding: 40px;
+        }
+
+        .account-register-message {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+
+        .message-success {
+            background-color: #d9f5df;
+            color: #155724;
+        }
+
+        .message-error {
+            background-color: #ffe1e1;
+            color: #b00000;
+        }
+
+        .account-role-toggle {
+            display: flex;
+            background-color: #e5eee8;
+            padding: 7px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+        }
+
+        .account-role-tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 20px;
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 15px;
+            color: #10251a;
+        }
+
+        .account-role-tab.active {
+            background-color: #f8faf9;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .account-name-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .account-form-group {
+            margin-bottom: 25px;
+        }
+
+        .account-form-group label {
+            display: block;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .account-form-group input,
+        .account-form-group select {
+            width: 100%;
+            padding: 20px 18px;
+            font-size: 18px;
+            border: 1px solid #cbdacf;
+            border-radius: 15px;
+            background-color: #f0f4f0;
+            outline: none;
+        }
+
+        .account-form-group input:focus,
+        .account-form-group select:focus {
+            border-color: #4b8063;
+            box-shadow: 0 0 0 3px rgba(75, 128, 99, 0.15);
+        }
+
+        .account-form-group small {
+            display: block;
+            color: #64766c;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .account-password-wrapper {
+            position: relative;
+        }
+
+        .account-password-wrapper input {
+            padding-right: 90px;
+        }
+
+        .account-password-wrapper button {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #315c46;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .account-create-button {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            background-color: #286744;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .account-create-button:hover {
+            background-color: #1d5235;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 25px 15px;
+            }
+
+            .account-register-header h1 {
+                font-size: 32px;
+            }
+
+            .account-register-header p {
+                font-size: 18px;
+            }
+
+            .account-register-card {
+                padding: 22px;
+            }
+
+            .account-name-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .account-role-tab {
+                font-size: 18px;
+                padding: 15px;
+            }
+
+            .account-form-group label {
+                font-size: 17px;
+            }
+
+            .account-form-group input,
+            .account-form-group select {
+                font-size: 16px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-layout-body admin-page-body">
+{% include "partials/admin_sidebar.html" %}
+<div class="app-shell">
+    <header class="app-topbar">
+        <div><span class="topbar-title">User Management</span><span class="topbar-breadcrumb">Home / User Management</span></div>
+        <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>
+    </header>
+    <main class="app-content">
+<div class="account-register-container">
+
+    <!-- HEADER -->
+    <div class="account-register-header">
+        <h1>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 5v1"/></svg>
+            Create your account
+        </h1>
+        <p>Register as a student or as a member of staff.</p>
+    </div>
+
+    <!-- REGISTRATION CARD -->
+    <div class="account-register-card">
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="account-register-message
+                        {% if category == 'success' %}
+                            message-success
+                        {% else %}
+                            message-error
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- ROLE TABS -->
+        <div class="account-role-toggle">
+
+            <button
+                type="button"
+                id="studentTab"
+                class="account-role-tab active"
+                onclick="switchRole('student')">
+                Student
+            </button>
+
+            <button
+                type="button"
+                id="staffTab"
+                class="account-role-tab"
+                onclick="switchRole('staff')">
+                Staff
+            </button>
+
+        </div>
+
+        <!-- ACCOUNT FORM -->
+        <form method="POST" action="{{ url_for('user_management') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- ROLE -->
+            <input
+                type="hidden"
+                name="role"
+                id="role"
+                value="student">
+
+            <!-- FIRST NAME AND LAST NAME -->
+            <div class="account-name-row">
+
+                <div class="account-form-group">
+                    <label for="first_name">First name</label>
+
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        placeholder="Enter first name"
+                        required>
+                </div>
+
+                <div class="account-form-group">
+                    <label for="last_name">Last name</label>
+
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        placeholder="Enter last name"
+                        required>
+                </div>
+
+            </div>
+
+            <!-- STUDENT FIELDS -->
+            <fieldset id="studentFields" style="border: none;">
+
+                <div class="account-form-group">
+                    <label for="student_id">Student ID</label>
+
+                    <input
+                        type="text"
+                        id="student_id"
+                        name="student_id"
+                        placeholder="Enter Student ID"
+                        required>
+                </div>
+
+                <div class="account-form-group">
+                    <label for="program">Program</label>
+
+                    <input
+                        type="text"
+                        id="program"
+                        name="program"
+                        placeholder="Enter program"
+                        required>
+                </div>
+
+                <!-- YEAR LEVEL: 1ST TO 4TH YEAR ONLY -->
+                <div class="account-form-group">
+                    <label for="year_level">Year Level</label>
+
+                    <select
+                        id="year_level"
+                        name="year_level"
+                        required>
+
+                        <option value="">Select Year Level</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+
+                    </select>
+                </div>
+
+                <div class="account-form-group">
+                    <label for="email">Email</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter email address"
+                        required>
+                </div>
+
+            </fieldset>
+
+            <!-- STAFF FIELDS -->
+            <fieldset id="staffFields" style="border: none;" hidden>
+
+                <div class="account-form-group">
+                    <label for="office_id">Office</label>
+
+                    <select
+                        id="office_id"
+                        name="office_id"
+                        disabled>
+
+                        <option value="">Select Office</option>
+
+                        {% for office in offices %}
+                            <option value="{{ office[0] }}">
+                                {{ office[1] }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+            </fieldset>
+
+            <!-- USERNAME FOR STAFF ONLY -->
+            <div class="account-form-group" id="usernameField">
+
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter username"
+                    minlength="3"
+                    maxlength="50"
+                    required>
+
+                <small>
+                    3-50 characters. Letters, numbers, dots, dashes,
+                    and underscores are allowed.
+                </small>
+
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="account-form-group">
+
+                <label for="password">Password</label>
+
+                <div class="account-password-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter password"
+                        minlength="8"
+                        required>
+
+                    <button
+                        type="button"
+                        onclick="togglePassword('password', this)">
+                        Show
+                    </button>
+
+                </div>
+
+                <small>At least 8 characters.</small>
+
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="account-form-group">
+
+                <label for="confirm_password">Confirm password</label>
+
+                <div class="account-password-wrapper">
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Confirm password"
+                        minlength="8"
+                        required>
+
+                    <button
+                        type="button"
+                        onclick="togglePassword('confirm_password', this)">
+                        Show
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- SUBMIT -->
+            <button
+                type="submit"
+                class="account-create-button">
+                Create account
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+    </main>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+
+    function switchRole(selectedRole) {
+
+        const studentFields = document.getElementById("studentFields");
+        const staffFields = document.getElementById("staffFields");
+
+        const studentTab = document.getElementById("studentTab");
+        const staffTab = document.getElementById("staffTab");
+
+        const roleInput = document.getElementById("role");
+        const usernameField = document.getElementById("usernameField");
+        const usernameInput = document.getElementById("username");
+
+        const studentInputs = studentFields.querySelectorAll("input, select");
+        const staffInputs = staffFields.querySelectorAll("input, select");
+
+        roleInput.value = selectedRole;
+
+        if (selectedRole === "student") {
+
+            studentFields.hidden = false;
+            staffFields.hidden = true;
+
+            studentFields.disabled = false;
+            staffFields.disabled = true;
+
+            studentTab.classList.add("active");
+            staffTab.classList.remove("active");
+
+            studentInputs.forEach(function(input) {
+                input.disabled = false;
+                input.required = true;
+            });
+
+            staffInputs.forEach(function(input) {
+                input.disabled = true;
+                input.required = false;
+            });
+
+            usernameField.hidden = true;
+            usernameInput.disabled = true;
+            usernameInput.required = false;
+
+        } else {
+
+            studentFields.hidden = true;
+            staffFields.hidden = false;
+
+            studentFields.disabled = true;
+            staffFields.disabled = false;
+
+            studentTab.classList.remove("active");
+            staffTab.classList.add("active");
+
+            studentInputs.forEach(function(input) {
+                input.disabled = true;
+                input.required = false;
+            });
+
+            staffInputs.forEach(function(input) {
+                input.disabled = false;
+                input.required = true;
+            });
+
+            usernameField.hidden = false;
+            usernameInput.disabled = false;
+            usernameInput.required = true;
+
+        }
+    }
+
+    function togglePassword(inputId, button) {
+
+        const input = document.getElementById(inputId);
+
+        if (input.type === "password") {
+            input.type = "text";
+            button.textContent = "Hide";
+        } else {
+            input.type = "password";
+            button.textContent = "Show";
+        }
+
+    }
+
+    // Default role is Student
+    switchRole("student");
+
+</script>
+
+</body>
+</html>

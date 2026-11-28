@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Import Management | DNSC e-Clearance Hub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin-layout-body">
+{% include "partials/admin_sidebar.html" %}
+<div class="app-shell">
+    <header class="app-topbar">
+        <div><span class="topbar-title">Imports</span><span class="topbar-breadcrumb">Home / Imports</span></div>
+        <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>
+    </header>
+    <main class="app-content">
+    <section class="admin-page-heading">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
+        <div>
+            <h1>Import Management</h1>
+            <p>Manage student and clearance-related data imports from participating offices.</p>
+        </div>
+    </section>
+
+    <section class="admin-grid">
+
+        <!-- REGISTRAR -->
+        <div class="admin-card">
+            <h2>Registrar</h2>
+
+            <p>
+                Synchronize the official student masterlist
+                through the Registrar API.
+            </p>
+
+            <p><strong>Source:</strong> REST API / JSON</p>
+
+            <p><strong>Run:</strong> <code>python automation.py</code></p>
+        </div>
+
+        <!-- LIBRARY -->
+        <div class="admin-card">
+            <h2>Library</h2>
+
+            <p>
+                Import library clearance records from
+                XML files.
+            </p>
+
+            <p><strong>Source:</strong> XML</p>
+
+            <p><strong>Run:</strong> <code>python library_importer.py</code></p>
+        </div>
+
+        <!-- ACCOUNTING -->
+        <div class="admin-card">
+            <h2>Accounting</h2>
+
+            <p>
+                Import student financial clearance
+                records from CSV files.
+            </p>
+
+            <p><strong>Source:</strong> CSV</p>
+
+            <p><strong>Run:</strong> <code>python accounting_importer.py</code></p>
+        </div>
+
+        <!-- STUDENT AFFAIRS -->
+        <div class="admin-card">
+            <h2>Student Affairs</h2>
+
+            <p>
+                Record and manage clearance information
+                submitted manually by authorized personnel.
+            </p>
+
+            <p><strong>Source:</strong> Manual Entry</p>
+
+            <p>Available from the assigned staff dashboard.</p>
+        </div>
+
+    </section>
+
+</main>
+</div>
+</body>
+</html>
+```

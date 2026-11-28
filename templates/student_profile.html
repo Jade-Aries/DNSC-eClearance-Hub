@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<aside class="app-sidebar">
+    <div class="sidebar-brand">
+        <img class="sidebar-seal" src="{{ url_for('static', filename='images/dnsc-seal.png') }}" alt="DNSC seal">
+        <div class="sidebar-brand-copy"><strong>DNSC</strong><span>e-Clearance Hub</span></div>
+        <button class="sidebar-toggle" type="button" aria-label="Close sidebar" aria-expanded="true" aria-controls="sidebar-navigation" title="Close sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-navigation" aria-label="Student navigation">
+        <a href="{{ url_for('student_dashboard') }}" title="Dashboard"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="sidebar-link-label">Dashboard</span></a>
+        <a href="{{ url_for('student_dashboard') }}#office-clearance" title="My Clearance"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9z"/><path d="m8 14 2.5 2.5L16 11"/></svg><span class="sidebar-link-label">My Clearance</span></a>
+        <a href="{{ url_for('student_profile') }}" title="Profile" class="active"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span class="sidebar-link-label">Profile</span></a>
+    </nav>
+    <a href="{{ url_for('logout') }}" class="sidebar-logout" title="Logout"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8"/></svg><span>Logout</span></a>
+</aside>
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+<div class="app-shell">
+    <header class="app-topbar">
+        <div>
+            <span class="topbar-title">Profile</span>
+            <span class="topbar-breadcrumb">Home / Profile</span>
+        </div>
+        <div class="topbar-user">
+            <span class="topbar-avatar">{{ student.first_name[0] }}</span>
+            <div><strong>{{ student.first_name }} {{ student.last_name }}</strong><small>Student</small></div>
+        </div>
+    </header>
+
+    <main class="app-content">
+        <section class="dashboard-welcome">
+            <h1>My Profile</h1>
+        </section>
+
+        <section class="clearance-card">
+            <h2>Personal Information</h2>
+            <div class="profile-grid">
+                <div><label>First name</label><strong>{{ student.first_name }}</strong></div>
+                <div><label>Last name</label><strong>{{ student.last_name or "N/A" }}</strong></div>
+                <div><label>Email address</label><strong>{{ student.email or "N/A" }}</strong></div>
+                <div><label>Student ID</label><strong>{{ student.student_id }}</strong></div>
+            </div>
+        </section>
+
+        <section class="clearance-card">
+            <h2>Account Details</h2>
+            <div class="profile-grid">
+                <div><label>Program</label><strong>{{ student.program or "N/A" }}</strong></div>
+                <div><label>Year level</label><strong>{{ student.year_level or "N/A" }}</strong></div>
+                <div><label>Student status</label><strong>{{ student.student_status or "N/A" }}</strong></div>
+                <div><label>Role</label><strong>Student</strong></div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

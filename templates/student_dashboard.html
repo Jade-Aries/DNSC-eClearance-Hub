@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | DNSC e-Clearance Hub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .clearance-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .status-cleared {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-hold {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .office-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+
+        .office-card h3 {
+            margin-top: 0;
+        }
+
+        .office-reason {
+            margin-top: 10px;
+            color: #555;
+        }
+
+        .missing-office {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .student-info {
+            line-height: 1.8;
+        }
+
+        .dashboard-section {
+            margin-top: 25px;
+        }
+
+        .slip-link {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 9px 14px;
+            background: #1e3a8a;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .print-all-slip {
+            display: inline-block;
+            margin: 10px 0 20px;
+            padding: 12px 18px;
+            background: #087a55;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .office-card-grid {
+            display: grid;
+            grid-template-columns: 1fr 150px;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .flash-message {
+            padding: 14px 18px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .flash-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% if dashboard_error %}
+    <div class="app-shell">
+        <main class="app-content">
+            <section class="clearance-card" role="alert">
+                <h1>Unable to load your dashboard</h1>
+                <p>{{ dashboard_error }}</p>
+                <a class="print-all-slip" href="{{ url_for('student_dashboard') }}">Try again</a>
+                <a class="print-all-slip" href="{{ url_for('logout') }}">Log out</a>
+            </section>
+        </main>
+    </div>
+    {% else %}
+    <aside class="app-sidebar">
+        <div class="sidebar-brand">
+            <img class="sidebar-seal" src="{{ url_for('static', filename='images/dnsc-seal.png') }}" alt="DNSC seal">
+            <div class="sidebar-brand-copy"><strong>DNSC</strong><span>e-Clearance Hub</span></div>
+            <button class="sidebar-toggle" type="button" aria-label="Close sidebar" aria-expanded="true" aria-controls="sidebar-navigation" title="Close sidebar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebar-navigation" aria-label="Student navigation">
+            <a href="{{ url_for('student_dashboard') }}" title="Dashboard" class="active"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="sidebar-link-label">Dashboard</span></a>
+            <a href="#office-clearance" title="My Clearance"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9z"/><path d="m8 14 2.5 2.5L16 11"/></svg><span class="sidebar-link-label">My Clearance</span></a>
+            {% if clearance.office_records %}
+            <a href="{{ url_for('student_clearance_slip') }}" title="Clearance Slip"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7m-7 4h7"/></svg><span class="sidebar-link-label">Clearance Slip</span></a>
+            {% endif %}
+            <a href="{{ url_for('student_profile') }}" title="Profile"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span class="sidebar-link-label">Profile</span></a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout" title="Logout"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8"/></svg><span>Logout</span></a>
+    </aside>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+    <div class="app-shell">
+        <header class="app-topbar">
+            <div>
+                <span class="topbar-title">Student Dashboard</span>
+                <span class="topbar-breadcrumb">Home / Dashboard</span>
+            </div>
+            <div class="topbar-user">
+                <span class="topbar-avatar">{{ clearance.student.full_name[0] if clearance.student.full_name else 'S' }}</span>
+                <div>
+                    <strong>{{ clearance.student.full_name }}</strong>
+                    <small>Student</small>
+                </div>
+            </div>
+        </header>
+
+    <main class="app-content">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- WELCOME SECTION -->
+
+        <section class="dashboard-welcome">
+
+            <h1>Student Dashboard</h1>
+
+            <p>
+                Welcome, {{ username }}!
+            </p>
+
+        </section>
+
+
+        <!-- STUDENT INFORMATION -->
+
+        <section class="clearance-card">
+
+            <h2>Student Information</h2>
+
+            <div class="student-info">
+
+                <p>
+                    <strong>Student ID:</strong>
+                    {{ clearance.student.student_id }}
+                </p>
+
+                <p>
+                    <strong>Name:</strong>
+                    {{ clearance.student.full_name }}
+                </p>
+
+                <p>
+                    <strong>Student Status:</strong>
+                    {{ clearance.student.student_status }}
+                </p>
+
+                <p>
+                    <strong>Registrar Master Record:</strong>
+                    {{ clearance.student.student_status }}
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- OVERALL CLEARANCE STATUS -->
+
+        <section class="clearance-card">
+
+            <h2>Overall Clearance Status</h2>
+
+            {% if clearance.overall_status == "CLEARED" %}
+
+                <span class="status-badge status-cleared">
+                    {{ clearance.overall_status }}
+                </span>
+
+                <p>
+                    Congratulations! You have completed
+                    all required office clearances.
+                </p>
+
+            {% elif clearance.overall_status == "HOLD" %}
+
+                <span class="status-badge status-hold">
+                    {{ clearance.overall_status }}
+                </span>
+
+                <p>
+                    You still have outstanding obligations
+                    with one or more offices.
+                </p>
+
+            {% elif clearance.overall_status == "PENDING" %}
+
+                <span class="status-badge status-pending">
+                    {{ clearance.overall_status }}
+                </span>
+
+                <p>
+                    Your clearance is incomplete.
+                    Some office records are still missing.
+                </p>
+
+            {% else %}
+
+                <span class="status-badge">
+                    {{ clearance.overall_status }}
+                </span>
+
+            {% endif %}
+
+            <div style="text-align: center; margin-top: 20px;">
+                <img
+                    src="{{ url_for('student_clearance_qr') }}"
+                    alt="Student clearance QR code"
+                    width="180"
+                    height="180"
+                >
+                <p>Scan to view all clearance information</p>
+            </div>
+
+        </section>
+
+        <section class="clearance-card" aria-labelledby="clearance-deadline-heading">
+            <h2 id="clearance-deadline-heading">Clearance Deadline</h2>
+            {% if clearance.submission %}
+                <p>Submitted: {{ clearance.submission.submitted_on }}</p>
+                <p><strong>Deadline: {{ clearance.submission.deadline_on }}</strong></p>
+                <p>Five working days are counted from the day after submission. Weekends and Philippine public holidays are excluded.</p>
+            {% else %}
+                <p>Submit your clearance to start the five-working-day deadline.</p>
+                <form method="post" action="{{ url_for('submit_clearance') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="print-all-slip" type="submit">Submit for Clearance</button>
+                </form>
+            {% endif %}
+        </section>
+
+
+        <!-- OFFICE CLEARANCE DETAILS -->
+
+        <section class="dashboard-section" id="office-clearance">
+
+            <h2>Office Clearance Details</h2>
+
+            {% if clearance.office_records %}
+                <a class="print-all-slip"
+                   href="{{ url_for('student_clearance_slip') }}">
+                    Print All Clearance Details
+                </a>
+            {% endif %}
+
+            {% for record in clearance.office_records %}
+
+                <div class="office-card">
+                    <h3>{{ record.office_name }}</h3>
+
+                    {% if record.status == "CLEARED" %}
+                        <span class="status-badge status-cleared">{{ record.status }}</span>
+                    {% elif record.status == "HOLD" %}
+                        <span class="status-badge status-hold">{{ record.status }}</span>
+                    {% elif record.status == "PENDING" %}
+                        <span class="status-badge status-pending">{{ record.status }}</span>
+                    {% else %}
+                        <span class="status-badge">{{ record.status }}</span>
+                    {% endif %}
+
+                    {% if record.reason %}
+                        <p class="office-reason record-details">
+                            <strong class="record-details-label">Details</strong>
+                            {{- record.reason -}}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+            {% else %}
+
+                <div class="clearance-card">
+
+                    <p>
+                        No clearance records are currently available.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+            {% for office in clearance.missing_offices %}
+                <div class="office-card">
+                    <h3>{{ office }}</h3>
+                    <span class="status-badge status-pending">PENDING</span>
+                    <p class="office-reason record-details">
+                        <strong class="record-details-label">Details</strong>
+                        {{- "No clearance record has been submitted by this office." -}}
+                    </p>
+                </div>
+            {% endfor %}
+
+        </section>
+
+
+        <!-- MISSING OFFICE RECORDS -->
+
+        {% if clearance.missing_offices %}
+
+            <section class="missing-office">
+
+                <h3>Missing Clearance Records</h3>
+
+                <p>
+                    The following offices have not yet submitted
+                    your clearance information:
+                </p>
+
+                <ul>
+
+                    {% for office in clearance.missing_offices %}
+
+                        <li>{{ office }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- FOOTER MESSAGE -->
+
+        <section class="dashboard-section">
+
+            <p>
+                If you have questions regarding your clearance,
+                please contact the respective office.
+            </p>
+
+        </section>
+
+    </main>
+    </div>
+    {% endif %}
+
+</body>
+</html>

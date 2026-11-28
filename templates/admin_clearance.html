@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clearance Management | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-layout-body">
+{% include "partials/admin_sidebar.html" %}
+<div class="app-shell">
+    <header class="app-topbar">
+        <div><span class="topbar-title">Clearance</span><span class="topbar-breadcrumb">Home / Clearance</span></div>
+        <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>
+    </header>
+    <main class="app-content">
+        <section class="admin-page-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9z"/><path d="m8 14 2.5 2.5L16 11"/></svg>
+            <div><h1>Clearance Management</h1><p>All clearance records.</p></div>
+        </section>
+        <section class="admin-panel" tabindex="0" role="region" aria-label="Clearance records">
+            <table class="clearance-table">
+                <thead><tr><th>Student</th><th>Office</th><th>Status</th><th>Reason</th></tr></thead>
+                <tbody>
+                {% for record in records %}
+                    <tr>
+                        <td>{{ record.student_id }}<br>{{ record.full_name }}</td>
+                        <td>{{ record.office_name }}</td>
+                        <td>
+                            {% if record.status == "CLEARED" %}
+                                <span class="status-badge status-cleared">{{ record.status }}</span>
+                            {% elif record.status == "HOLD" %}
+                                <span class="status-badge status-hold">{{ record.status }}</span>
+                            {% elif record.status == "PENDING" %}
+                                <span class="status-badge status-pending">{{ record.status }}</span>
+                            {% else %}
+                                <span class="status-badge">{{ record.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td><div class="record-details record-details-compact">{{ record.reason or "—" }}</div></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">No clearance records found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>

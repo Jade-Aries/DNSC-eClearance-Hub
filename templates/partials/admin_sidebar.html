@@ -1,0 +1,44 @@
+<aside class="app-sidebar admin-sidebar">
+    <div class="sidebar-brand">
+        <img class="sidebar-seal" src="{{ url_for('static', filename='images/dnsc-seal.png') }}" alt="">
+        <div class="sidebar-brand-copy"><strong>DNSC</strong><span>e-Clearance Hub</span></div>
+        <button class="sidebar-toggle" type="button" aria-label="Close sidebar" aria-expanded="true" aria-controls="sidebar-navigation" title="Close sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-navigation" aria-label="Administrator navigation">
+        <a href="{{ url_for('admin_dashboard') }}" title="Dashboard" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('user_management') }}" title="User Management" class="{% if request.endpoint == 'user_management' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 5v1"/></svg>
+            <span>User Management</span>
+        </a>
+        <a href="{{ url_for('admin_offices') }}" title="Offices" class="{% if request.endpoint == 'admin_offices' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 8h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1"/></svg>
+            <span>Offices</span>
+        </a>
+        <a href="{{ url_for('admin_clearance') }}" title="Clearance" class="{% if request.endpoint == 'admin_clearance' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9z"/><path d="m8 14 2.5 2.5L16 11"/></svg>
+            <span>Clearance</span>
+        </a>
+        <a href="{{ url_for('import_management') }}" title="Imports" class="{% if request.endpoint == 'import_management' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
+            <span>Imports</span>
+        </a>
+        <a href="{{ url_for('admin_reports') }}" title="Reports" class="{% if request.endpoint == 'admin_reports' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>
+            <span>Reports</span>
+        </a>
+        <a href="{{ url_for('audit_logs') }}" title="Audit Logs" class="{% if request.endpoint == 'audit_logs' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span>Audit Logs</span>
+        </a>
+    </nav>
+    <a href="{{ url_for('logout') }}" class="sidebar-logout" title="Logout">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8"/></svg>
+        <span>Logout</span>
+    </a>
+</aside>
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>

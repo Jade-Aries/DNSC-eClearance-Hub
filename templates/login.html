@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | DNSC e-Clearance Hub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dnsc-login-body">
+    <main class="dnsc-login-shell">
+        <section class="dnsc-login-left">
+            <img
+                class="dnsc-login-seal"
+                src="{{ url_for('static', filename='images/dnsc-seal.png') }}"
+                alt="Davao del Norte State College seal"
+            >
+            <p class="dnsc-login-college">DAVAO DEL NORTE STATE COLLEGE</p>
+            <h1>DNSC e-Clearance Hub</h1>
+            <p class="dnsc-login-tagline">Your centralized digital clearance system.</p>
+        </section>
+
+        <section class="dnsc-login-right">
+            <form class="dnsc-login-card" method="POST" action="{{ url_for('login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="dnsc-login-heading">
+                    <h2>Welcome back</h2>
+                    <p>Sign in to access your clearance account.</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="dnsc-login-field">
+                    <label for="login_value">Student ID / Username</label>
+                    <input
+                        type="text"
+                        id="login_value"
+                        name="login_value"
+                        placeholder="Enter student ID or username"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="dnsc-login-field">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+
+                <button type="submit" class="dnsc-login-button">Sign in</button>
+
+                <div class="dnsc-login-links">
+                    <a href="#">Forgot password</a>
+                    <a href="#">Help / Support</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

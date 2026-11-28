@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Management | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-layout-body">
+{% include "partials/admin_sidebar.html" %}
+<div class="app-shell">
+    <header class="app-topbar">
+        <div><span class="topbar-title">Offices</span><span class="topbar-breadcrumb">Home / Offices</span></div>
+        <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>
+    </header>
+    <main class="app-content">
+        <section class="admin-page-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 8h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1"/></svg>
+            <div><h1>Office Management</h1><p>Participating clearance offices.</p></div>
+        </section>
+        <section class="admin-panel" tabindex="0" role="region" aria-label="Clearance offices">
+            <table>
+                <thead><tr><th>ID</th><th>Office</th></tr></thead>
+                <tbody>
+                {% for office in offices %}
+                    <tr><td>{{ office.id }}</td><td>{{ office.office_name }}</td></tr>
+                {% else %}
+                    <tr><td colspan="2">No offices found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>

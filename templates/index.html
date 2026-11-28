@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DNSC e-Clearance Hub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dnsc-welcome-body">
+
+    <header class="dnsc-welcome-hero">
+        <img
+            class="dnsc-welcome-seal"
+            src="{{ url_for('static', filename='images/dnsc-seal.png') }}"
+            alt="DNSC seal"
+        >
+        <p>DAVAO DEL NORTE STATE COLLEGE</p>
+        <h1>DNSC e-Clearance Hub</h1>
+        <h2>One place to track your clearance.</h2>
+        <p class="dnsc-welcome-copy">
+            Check your clearance status, monitor office requirements,
+            and access your digital clearance slip in one centralized system.
+        </p>
+        <div class="dnsc-welcome-actions">
+            <a href="{{ url_for('login') }}" class="dnsc-welcome-primary">Sign in</a>
+            <a href="#offices" class="dnsc-welcome-outline">View offices</a>
+        </div>
+    </header>
+
+    <main class="dnsc-welcome-main">
+        <section class="dnsc-welcome-grid">
+            <div class="card">
+                <h3>Centralized clearance</h3>
+                <p>View your clearance status in one place.</p>
+            </div>
+            <div class="card">
+                <h3>Office review</h3>
+                <p>Staff review requirements and mark students Cleared or HOLD.</p>
+            </div>
+            <div class="card">
+                <h3>Working-day deadline</h3>
+                <p>Calculate deadlines that skip weekends and Philippine holidays.</p>
+            </div>
+            <div class="card">
+                <h3>Digital clearance slip</h3>
+                <p>Open a printable clearance slip with all office statuses.</p>
+            </div>
+            <div class="card">
+                <h3>Secure access</h3>
+                <p>Role-based access protects clearance records.</p>
+            </div>
+        </section>
+
+        <section id="offices" class="dnsc-welcome-offices">
+            <h2>Participating Offices</h2>
+            <div class="office-grid">
+                {% for office in offices %}
+                <div class="office-card">
+                    <h3>{{ office[1] }}</h3>
+                    <p>Clearance processing office</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>DNSC e-Clearance Hub | IT312 Final Project</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

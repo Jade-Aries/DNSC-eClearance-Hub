@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Clearance Slip | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 24px; background: #f3f4f6; font-family: Arial, sans-serif; color: #1f2937; }
+        .slip { max-width: 850px; margin: auto; background: white; border: 2px solid #087a55; padding: 32px; }
+        .header { text-align: center; border-bottom: 2px solid #087a55; padding-bottom: 15px; }
+        .header h1 { margin: 0; color: #123d2e; }
+        .student-details { margin: 20px 0; line-height: 1.8; }
+        .office { border: 1px solid #d1d5db; padding: 16px; margin: 12px 0; page-break-inside: avoid; }
+        .status { display: inline-block; margin-top: 8px; padding: 7px 12px; border-radius: 16px; font-weight: bold; }
+        .cleared { background: #dcfce7; color: #166534; }
+        .hold { background: #fee2e2; color: #991b1b; }
+        .pending { background: #fff3cd; color: #856404; }
+        .print-button { display: block; margin: 24px auto 0; padding: 12px 24px; border: 0; border-radius: 6px; background: #087a55; color: white; cursor: pointer; font-size: 16px; }
+        @media print {
+            body { background: white; padding: 0; }
+            .slip { max-width: 100%; border-radius: 0; padding: 18px; }
+            .print-button { display: none; }
+            @page { size: A4; margin: 12mm; }
+        }
+    </style>
+</head>
+<body class="clearance-print-page">
+<div class="slip">
+    <header class="header">
+        <img src="{{ url_for('static', filename='images/dnsc-seal.png') }}" alt="DNSC seal">
+        <h1>DNSC e-Clearance Hub</h1>
+        <p>Student Clearance Slip</p>
+    </header>
+
+    <section class="student-details">
+        <strong>Student ID:</strong> {{ student.student_id }}<br>
+        <strong>Name:</strong> {{ student.full_name }}<br>
+        <strong>Program:</strong> {{ student.program or "N/A" }}<br>
+        <strong>Year Level:</strong> {{ student.year_level or "N/A" }}
+    </section>
+
+    {% for record in records %}
+        <section class="office">
+            <h2>{{ record.office_name }}</h2>
+            {% if record.status == "CLEARED" %}
+                <span class="status cleared">{{ record.status }}</span>
+            {% elif record.status == "HOLD" %}
+                <span class="status hold">{{ record.status }}</span>
+            {% else %}
+                <span class="status pending">{{ record.status }}</span>
+            {% endif %}
+            <div class="record-details">
+                <strong class="record-details-label">Reason</strong>
+                {{- record.reason or "No reason provided." -}}
+            </div>
+        </section>
+    {% endfor %}
+
+    <button class="print-button" onclick="window.print()">Print Clearance Slip</button>
+</div>
+</body>
+</html>

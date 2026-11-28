@@ -1,0 +1,447 @@
+<?xml version='1.0' encoding='utf-8'?>
+<registrar_report>
+    <generated_at>2026-11-23T04:00:30.144564</generated_at>
+    <total_records>40</total_records>
+    <students>
+        <student>
+            <student_id>2026-29417</student_id>
+            <last_name>Navarro</last_name>
+            <first_name>Mark</first_name>
+            <middle_initial>D</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>1</year_level>
+            <email>mark.navarro@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-25851</student_id>
+            <last_name>Morales</last_name>
+            <first_name>Paolo</first_name>
+            <middle_initial>G</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>4</year_level>
+            <email>paolo.morales@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-45481</student_id>
+            <last_name>Dela Cruz</last_name>
+            <first_name>Mark</first_name>
+            <middle_initial>C</middle_initial>
+            <program_code>IS</program_code>
+            <program_name>Bachelor of Science in Information Systems</program_name>
+            <year_level>3</year_level>
+            <email>mark.delacruz@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-46072</student_id>
+            <last_name>Santos</last_name>
+            <first_name>Rhea</first_name>
+            <middle_initial>D</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>3</year_level>
+            <email>rhea.santos@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-38239</student_id>
+            <last_name>Mendoza</last_name>
+            <first_name>Ana</first_name>
+            <middle_initial>A</middle_initial>
+            <program_code>IS</program_code>
+            <program_name>Bachelor of Science in Information Systems</program_name>
+            <year_level>4</year_level>
+            <email>ana.mendoza@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2025-81367</student_id>
+            <last_name>Morales</last_name>
+            <first_name>Ana</first_name>
+            <middle_initial>C</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>2</year_level>
+            <email>ana.morales@dnsc.edu.ph</email>
+            <status>LOA</status>
+        </student>
+        <student>
+            <student_id>2025-93355</student_id>
+            <last_name>Flores</last_name>
+            <first_name>Nicole</first_name>
+            <middle_initial>R</middle_initial>
+            <program_code>IS</program_code>
+            <program_name>Bachelor of Science in Information Systems</program_name>
+            <year_level>2</year_level>
+            <email>nicole.flores@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2026-94256</student_id>
+            <last_name>Mendoza</last_name>
+            <first_name>Juan</first_name>
+            <middle_initial>C</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>1</year_level>
+            <email>juan.mendoza@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2025-38684</student_id>
+            <last_name>Villanueva</last_name>
+            <first_name>Kristine</first_name>
+            <middle_initial>S</middle_initial>
+            <program_code>AGRI</program_code>
+            <program_name>Bachelor of Science in Agriculture</program_name>
+            <year_level>2</year_level>
+            <email>kristine.villanueva@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-24265</student_id>
+            <last_name>Villanueva</last_name>
+            <first_name>Ana</first_name>
+            <middle_initial>P</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>3</year_level>
+            <email>ana.villanueva@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-65007</student_id>
+            <last_name>Gonzales</last_name>
+            <first_name>Vincent</first_name>
+            <middle_initial>S</middle_initial>
+            <program_code>AGRI</program_code>
+            <program_name>Bachelor of Science in Agriculture</program_name>
+            <year_level>3</year_level>
+            <email>vincent.gonzales@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2026-19950</student_id>
+            <last_name>Aquino</last_name>
+            <first_name>Juan</first_name>
+            <middle_initial>E</middle_initial>
+            <program_code>IT</program_code>
+            <program_name>Bachelor of Science in Information Technology</program_name>
+            <year_level>1</year_level>
+            <email>juan.aquino@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2025-40073</student_id>
+            <last_name>Flores</last_name>
+            <first_name>Maria</first_name>
+            <middle_initial>E</middle_initial>
+            <program_code>AGRI</program_code>
+            <program_name>Bachelor of Science in Agriculture</program_name>
+            <year_level>2</year_level>
+            <email>maria.flores@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2026-34608</student_id>
+            <last_name>Ramos</last_name>
+            <first_name>Kristine</first_name>
+            <middle_initial>D</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>1</year_level>
+            <email>kristine.ramos@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2025-24758</student_id>
+            <last_name>Villanueva</last_name>
+            <first_name>Paolo</first_name>
+            <middle_initial>M</middle_initial>
+            <program_code>AGRI</program_code>
+            <program_name>Bachelor of Science in Agriculture</program_name>
+            <year_level>2</year_level>
+            <email>paolo.villanueva@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-75691</student_id>
+            <last_name>Morales</last_name>
+            <first_name>Mark</first_name>
+            <middle_initial>D</middle_initial>
+            <program_code>IT</program_code>
+            <program_name>Bachelor of Science in Information Technology</program_name>
+            <year_level>4</year_level>
+            <email>mark.morales@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-87679</student_id>
+            <last_name>Gonzales</last_name>
+            <first_name>Joy</first_name>
+            <middle_initial>D</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>3</year_level>
+            <email>joy.gonzales@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-85055</student_id>
+            <last_name>Castillo</last_name>
+            <first_name>Jerome</first_name>
+            <middle_initial>M</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>4</year_level>
+            <email>jerome.castillo@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-41355</student_id>
+            <last_name>Santos</last_name>
+            <first_name>Kristine</first_name>
+            <middle_initial>P</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>3</year_level>
+            <email>kristine.santos@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2025-53897</student_id>
+            <last_name>Ramos</last_name>
+            <first_name>Paolo</first_name>
+            <middle_initial>R</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>2</year_level>
+            <email>paolo.ramos@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-65779</student_id>
+            <last_name>Aquino</last_name>
+            <first_name>Angelica</first_name>
+            <middle_initial>S</middle_initial>
+            <program_code>AGRI</program_code>
+            <program_name>Bachelor of Science in Agriculture</program_name>
+            <year_level>4</year_level>
+            <email>angelica.aquino@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2025-29266</student_id>
+            <last_name>Bautista</last_name>
+            <first_name>Kevin</first_name>
+            <middle_initial>P</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>2</year_level>
+            <email>kevin.bautista@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-13093</student_id>
+            <last_name>Mendoza</last_name>
+            <first_name>Kevin</first_name>
+            <middle_initial>L</middle_initial>
+            <program_code>AGRI</program_code>
+            <program_name>Bachelor of Science in Agriculture</program_name>
+            <year_level>4</year_level>
+            <email>kevin.mendoza@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-21256</student_id>
+            <last_name>Salazar</last_name>
+            <first_name>Rhea</first_name>
+            <middle_initial>A</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>4</year_level>
+            <email>rhea.salazar@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2026-55058</student_id>
+            <last_name>Pascual</last_name>
+            <first_name>Mae</first_name>
+            <middle_initial>A</middle_initial>
+            <program_code>IS</program_code>
+            <program_name>Bachelor of Science in Information Systems</program_name>
+            <year_level>1</year_level>
+            <email>mae.pascual@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2026-52526</student_id>
+            <last_name>Torres</last_name>
+            <first_name>John Lloyd</first_name>
+            <middle_initial>M</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>1</year_level>
+            <email>john.torres@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-95243</student_id>
+            <last_name>Reyes</last_name>
+            <first_name>Kevin</first_name>
+            <middle_initial>E</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>3</year_level>
+            <email>kevin.reyes@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-57136</student_id>
+            <last_name>Salazar</last_name>
+            <first_name>Vincent</first_name>
+            <middle_initial>B</middle_initial>
+            <program_code>IT</program_code>
+            <program_name>Bachelor of Science in Information Technology</program_name>
+            <year_level>3</year_level>
+            <email>vincent.salazar@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-26826</student_id>
+            <last_name>Dela Cruz</last_name>
+            <first_name>Ramil</first_name>
+            <middle_initial>M</middle_initial>
+            <program_code>AGRI</program_code>
+            <program_name>Bachelor of Science in Agriculture</program_name>
+            <year_level>3</year_level>
+            <email>ramil.delacruz@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-25052</student_id>
+            <last_name>Villanueva</last_name>
+            <first_name>Angelica</first_name>
+            <middle_initial>E</middle_initial>
+            <program_code>IT</program_code>
+            <program_name>Bachelor of Science in Information Technology</program_name>
+            <year_level>3</year_level>
+            <email>angelica.villanueva@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-38427</student_id>
+            <last_name>Pascual</last_name>
+            <first_name>Carla</first_name>
+            <middle_initial>D</middle_initial>
+            <program_code>IS</program_code>
+            <program_name>Bachelor of Science in Information Systems</program_name>
+            <year_level>4</year_level>
+            <email>carla.pascual@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-90510</student_id>
+            <last_name>Pascual</last_name>
+            <first_name>Juan</first_name>
+            <middle_initial>C</middle_initial>
+            <program_code>IS</program_code>
+            <program_name>Bachelor of Science in Information Systems</program_name>
+            <year_level>3</year_level>
+            <email>juan.pascual@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-59928</student_id>
+            <last_name>Morales</last_name>
+            <first_name>Rhea</first_name>
+            <middle_initial>B</middle_initial>
+            <program_code>AGRI</program_code>
+            <program_name>Bachelor of Science in Agriculture</program_name>
+            <year_level>4</year_level>
+            <email>rhea.morales@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2026-45942</student_id>
+            <last_name>Aquino</last_name>
+            <first_name>Ana</first_name>
+            <middle_initial>L</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>1</year_level>
+            <email>ana.aquino@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2025-35657</student_id>
+            <last_name>Morales</last_name>
+            <first_name>Joy</first_name>
+            <middle_initial>P</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>2</year_level>
+            <email>joy.morales@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2024-33361</student_id>
+            <last_name>Salazar</last_name>
+            <first_name>Princess</first_name>
+            <middle_initial>R</middle_initial>
+            <program_code>IT</program_code>
+            <program_name>Bachelor of Science in Information Technology</program_name>
+            <year_level>3</year_level>
+            <email>princess.salazar@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-24935</student_id>
+            <last_name>Reyes</last_name>
+            <first_name>Vincent</first_name>
+            <middle_initial>R</middle_initial>
+            <program_code>EDMATH</program_code>
+            <program_name>Bachelor of Secondary Education major in Mathematics</program_name>
+            <year_level>4</year_level>
+            <email>vincent.reyes@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-20570</student_id>
+            <last_name>Lim</last_name>
+            <first_name>Princess</first_name>
+            <middle_initial>L</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>4</year_level>
+            <email>princess.lim@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2026-61130</student_id>
+            <last_name>Ramos</last_name>
+            <first_name>Joy</first_name>
+            <middle_initial>G</middle_initial>
+            <program_code>CRIM</program_code>
+            <program_name>Bachelor of Science in Criminology</program_name>
+            <year_level>1</year_level>
+            <email>joy.ramos@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+        <student>
+            <student_id>2023-31976</student_id>
+            <last_name>Aquino</last_name>
+            <first_name>Jose</first_name>
+            <middle_initial>E</middle_initial>
+            <program_code>IT</program_code>
+            <program_name>Bachelor of Science in Information Technology</program_name>
+            <year_level>4</year_level>
+            <email>jose.aquino@dnsc.edu.ph</email>
+            <status>ENROLLED</status>
+        </student>
+    </students>
+</registrar_report>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-layout-body">
+{% include "partials/admin_sidebar.html" %}
+<div class="app-shell">
+    <header class="app-topbar">
+        <div><span class="topbar-title">Reports</span><span class="topbar-breadcrumb">Home / Reports</span></div>
+        <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>
+    </header>
+    <main class="app-content">
+        <section class="admin-page-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>
+            <div><h1>Clearance Reports</h1><p>Total students on HOLD: <strong>{{ total_holds }}</strong></p></div>
+        </section>
+        <section class="admin-panel" aria-label="Registrar clearance report downloads">
+            <h2>Registrar Clearance Report</h2>
+            <p>Download student and office clearance statuses.</p>
+            <a href="{{ url_for('api.export_registrar_report', format='csv') }}">Download CSV</a>
+            <a href="{{ url_for('api.export_registrar_report', format='json') }}">Download JSON</a>
+            <a href="{{ url_for('api.export_registrar_report', format='xml') }}">Download XML</a>
+        </section>
+        <section class="admin-panel" tabindex="0" role="region" aria-label="Clearance report by office">
+            <table>
+                <thead><tr><th>Office</th><th>HOLD count</th></tr></thead>
+                <tbody>
+                {% for office in offices %}
+                    <tr><td>{{ office.office_name }}</td><td>{{ office.hold_count }}</td></tr>
+                {% else %}
+                    <tr><td colspan="2">No report data found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>

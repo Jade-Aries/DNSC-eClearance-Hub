@@ -1,0 +1,163 @@
+[2026-11-23 03:17:51] ============================================================
+[2026-11-23 03:17:51] DNSC E-CLEARANCE HUB AUTOMATION STARTED
+[2026-11-23 03:17:51] Project directory: C:\Users\archi\Desktop\DNSC-eClearance-Hub
+[2026-11-23 03:17:51] Drop folder: C:\Users\archi\Desktop\DNSC-eClearance-Hub\drop_folder
+[2026-11-23 03:17:51] ============================================================
+[2026-11-23 03:17:51] STARTING: Registrar Synchronization
+==================================================
+REGISTRAR STUDENT SYNCHRONIZATION
+==================================================
+
+Fetching Registrar records...
+[2026-11-23 03:17:54] ERROR: Registrar Synchronization
+[2026-11-23 03:17:54] Cannot connect to Registrar API: [WinError 10061] No connection could be made because the target machine actively refused it
+Traceback (most recent call last):
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1327, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1373, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1322, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1081, in _send_output
+    self.send(msg)
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1025, in send
+    self.connect()
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 991, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\socket.py", line 852, in create_connection
+    raise exceptions[0]
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\socket.py", line 837, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\registrar_client.py", line 98, in make_request
+    with urllib.request.urlopen(
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\archi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\automation.py", line 78, in run_importer
+    function()
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\registrar_sync.py", line 210, in main
+    students = get_all_students()
+               ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\registrar_client.py", line 245, in get_all_students
+    result = get_students_page(
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\registrar_client.py", line 214, in get_students_page
+    return make_request(
+           ^^^^^^^^^^^^^
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\registrar_client.py", line 141, in make_request
+    raise RegistrarConnectionError(
+registrar_client.RegistrarConnectionError: Cannot connect to Registrar API: [WinError 10061] No connection could be made because the target machine actively refused it
+[2026-11-23 03:17:54] ============================================================
+[2026-11-23 03:17:54] STARTING: Library Import
+============================================================
+DNSC e-CLEARANCE HUB
+LIBRARY XML IMPORT - ACTUAL IMPORT
+============================================================
+
+[1] Verifying file integrity...
+Manifest signature: VALID
+File hash: VALID
+
+[2] Parsing Library XML...
+Records found: 29
+
+[3] Loading Registrar records...
+Registrar records: 43
+
+[4] Validating records...
+Accepted: 25
+Rejected: 4
+
+============================================================
+IMPORT CONFIRMATION
+============================================================
+File: library_export_2026-11-20.xml
+Accepted records: 25
+Rejected records: 4
+Office: Library (ID 2)
+
+[5] Saving import to database...
+[2026-11-23 03:18:00] ERROR: Library Import
+[2026-11-23 03:18:00] This file has already been imported. Duplicate import rejected.
+Traceback (most recent call last):
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\automation.py", line 78, in run_importer
+    function()
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\library_importer.py", line 702, in run_import
+    raise ValueError(
+ValueError: This file has already been imported. Duplicate import rejected.
+[2026-11-23 03:18:00] ============================================================
+[2026-11-23 03:18:00] STARTING: Accounting Import
+============================================================
+DNSC e-CLEARANCE HUB
+ACCOUNTING CSV IMPORT - ACTUAL IMPORT
+============================================================
+
+[1] Verifying file integrity...
+Manifest signature: VALID
+File hash: VALID
+Source: accounting
+Expected records: 42
+
+[2] Parsing Accounting CSV...
+Records found: 42
+
+[3] Loading Registrar records...
+Registrar records: 43
+
+[4] Validating records...
+Accepted: 40
+Rejected: 2
+
+============================================================
+IMPORT CONFIRMATION
+============================================================
+File: accounting_balances_2026-11-20.csv
+Accepted records: 40
+Rejected records: 2
+Office: Accounting (ID 3)
+
+[5] Saving import to database...
+[2026-11-23 03:18:05] ERROR: Accounting Import
+[2026-11-23 03:18:05] This file has already been imported. Duplicate import rejected.
+Traceback (most recent call last):
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\automation.py", line 78, in run_importer
+    function()
+  File "C:\Users\archi\Desktop\DNSC-eClearance-Hub\accounting_importer.py", line 694, in run_import
+    raise ValueError(
+ValueError: This file has already been imported. Duplicate import rejected.
+[2026-11-23 03:18:05] ============================================================
+[2026-11-23 03:18:05] AUTOMATION SUMMARY
+[2026-11-23 03:18:05] Registrar: FAILED
+[2026-11-23 03:18:05] Library: FAILED
+[2026-11-23 03:18:05] Accounting: FAILED
+[2026-11-23 03:18:05] Completed: 0/3
+[2026-11-23 03:18:05] Log file: C:\Users\archi\Desktop\DNSC-eClearance-Hub\logs\automation_20261123_031751.log
+[2026-11-23 03:18:05] AUTOMATION FINISHED WITH ERRORS

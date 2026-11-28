@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | DNSC e-Clearance Hub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="app-sidebar">
+        <div class="sidebar-brand">
+            <img class="sidebar-seal" src="{{ url_for('static', filename='images/dnsc-seal.png') }}" alt="DNSC seal">
+            <div class="sidebar-brand-copy"><strong>DNSC</strong><span>e-Clearance Hub</span></div>
+            <button class="sidebar-toggle" type="button" aria-label="Close sidebar" aria-expanded="true" aria-controls="sidebar-navigation" title="Close sidebar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+        </div>
+        <nav class="sidebar-nav" id="sidebar-navigation" aria-label="Main navigation">
+            <a href="{{ url_for('dashboard') }}" title="Dashboard" class="active"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="sidebar-link-label">Dashboard</span></a>
+        </nav>
+        <a href="{{ url_for('logout') }}" class="sidebar-logout" title="Logout"><svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8"/></svg><span>Logout</span></a>
+    </aside>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+    <div class="app-shell">
+        <header class="app-topbar">
+            <div>
+                <span class="topbar-title">Dashboard</span>
+                <span class="topbar-breadcrumb">Home / Dashboard</span>
+            </div>
+        </header>
+
+    <main class="app-content">
+
+        <section class="dashboard-welcome">
+
+            <h1>Welcome, {{ username }}!</h1>
+
+            <p>You are successfully logged in.</p>
+
+            <div class="role-badge">
+                Account Role: {{ role }}
+            </div>
+
+        </section>
+
+        <section class="dashboard-card">
+
+            <h2>Your Dashboard</h2>
+
+            <p>
+                Your account has successfully accessed the
+                DNSC e-Clearance Hub.
+            </p>
+
+            <p>
+                Clearance management features will be added
+                in the next development phase.
+            </p>
+
+        </section>
+
+    </main>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clearance Verification | DNSC e-Clearance Hub</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 32px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .status {
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .verified {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .invalid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .details {
+            text-align: left;
+            margin-top: 24px;
+        }
+
+        .details p {
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body class="verification-page">
+
+<div class="container">
+
+    <img class="verification-seal" src="{{ url_for('static', filename='images/dnsc-seal.png') }}" alt="DNSC seal">
+    <h1>DNSC e-Clearance Hub</h1>
+
+    {% if verified %}
+
+        <div class="status verified">
+            ✓ VERIFIED
+        </div>
+
+        <p>
+            This clearance verification code is authentic.
+        </p>
+
+        <div class="details">
+
+            <p>
+                <strong>Student:</strong>
+                {{ full_name }}
+            </p>
+
+            <p>
+                <strong>Student ID:</strong>
+                {{ student_id }}
+            </p>
+
+            <p>
+                <strong>Office:</strong>
+                {{ office_name }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {% if status == "CLEARED" %}
+                    <span class="status-badge status-cleared">{{ status }}</span>
+                {% elif status == "HOLD" %}
+                    <span class="status-badge status-hold">{{ status }}</span>
+                {% elif status == "PENDING" %}
+                    <span class="status-badge status-pending">{{ status }}</span>
+                {% else %}
+                    <span class="status-badge">{{ status }}</span>
+                {% endif %}
+            </p>
+
+            {% if reason %}
+                <div class="record-details">
+                    <strong class="record-details-label">Details</strong>
+                    {{- reason -}}
+                </div>
+            {% endif %}
+
+            {% if office_records is defined %}
+                {% if program is defined %}
+                    <p><strong>Program:</strong> {{ program or "N/A" }}</p>
+                    <p><strong>Year Level:</strong> {{ year_level or "N/A" }}</p>
+                {% endif %}
+                <p><strong>Overall Status:</strong>
+                    {% if overall_status == "CLEARED" %}
+                        <span class="status-badge status-cleared">{{ overall_status }}</span>
+                    {% elif overall_status == "HOLD" %}
+                        <span class="status-badge status-hold">{{ overall_status }}</span>
+                    {% elif overall_status == "PENDING" %}
+                        <span class="status-badge status-pending">{{ overall_status }}</span>
+                    {% else %}
+                        <span class="status-badge">{{ overall_status }}</span>
+                    {% endif %}
+                </p>
+
+                {% for record in office_records %}
+                    <p>
+                        <strong>{{ record.office_name }}:</strong>
+                        {% if record.status == "CLEARED" %}
+                            <span class="status-badge status-cleared">{{ record.status }}</span>
+                        {% elif record.status == "HOLD" %}
+                            <span class="status-badge status-hold">{{ record.status }}</span>
+                        {% elif record.status == "PENDING" %}
+                            <span class="status-badge status-pending">{{ record.status }}</span>
+                        {% else %}
+                            <span class="status-badge">{{ record.status }}</span>
+                        {% endif %}
+                    </p>
+                    {% if record.reason %}
+                        <div class="record-details">
+                            <strong class="record-details-label">Details</strong>
+                            {{- record.reason -}}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <p>
+                <strong>Last Updated:</strong>
+                {{ updated_at.strftime('%Y-%m-%d %H:%M') if updated_at else 'N/A' }}
+            </p>
+
+        </div>
+
+    {% else %}
+
+        <div class="status invalid">
+            ✗ NOT VERIFIED
+        </div>
+
+        <p>{{ message }}</p>
+
+    {% endif %}
+
+    <footer>
+        Official clearance verification system
+    </footer>
+
+</div>
+
+</body>
+</html>

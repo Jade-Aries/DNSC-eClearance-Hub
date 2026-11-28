@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | DNSC e-Clearance Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-layout-body">
+    {% include "partials/admin_sidebar.html" %}
+    <div class="app-shell">
+        <header class="app-topbar">
+            <div>
+                <span class="topbar-title">Dashboard</span>
+                <span class="topbar-breadcrumb">Home / Dashboard</span>
+            </div>
+            <div class="topbar-user">
+                <span class="topbar-avatar">{{ username[0] if username else 'A' }}</span>
+                <div><strong>{{ username }}</strong><small>Administrator</small></div>
+            </div>
+        </header>
+        <main class="app-content">
+            <section class="admin-page-heading">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <div>
+                    <h1>DNSC e-Clearance Hub Administration</h1>
+                    <p>Welcome, {{ username }}. Manage clearance operations and records.</p>
+                </div>
+            </section>
+
+            <section class="admin-kpi-grid" aria-label="Clearance summary">
+                <article class="admin-stat-card">
+                    <span class="admin-stat-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 8h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1"/></svg>
+                    </span>
+                    <div><p>Total offices</p><strong>{{ office_count }}</strong></div>
+                </article>
+                <article class="admin-stat-card">
+                    <span class="admin-stat-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </span>
+                    <div><p>Students on HOLD</p><strong>{{ total_holds }}</strong></div>
+                </article>
+            </section>
+
+            <section class="admin-dashboard-grid">
+                <article class="admin-panel">
+                    <h2>Holds by office</h2>
+                    <p>Current students requiring clearance follow-up.</p>
+                    {% if hold_summary %}
+                        <ul class="admin-hold-list">
+                            {% for item in hold_summary %}
+                            <li>
+                                <div class="admin-hold-label">
+                                    <span>{{ item.office_name }}</span>
+                                    <strong>{{ item.hold_count }}</strong>
+                                </div>
+                                <progress value="{{ item.hold_count }}" max="{{ total_holds if total_holds > 0 else 1 }}" aria-label="{{ item.office_name }} holds"></progress>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No HOLD summary available.</p>
+                    {% endif %}
+                </article>
+                <article class="admin-panel">
+                    <h2>Quick access</h2>
+                    <p>Go directly to common administration pages.</p>
+                    <nav class="admin-quick-links" aria-label="Quick access">
+                        <a href="{{ url_for('user_management') }}">User Management <span aria-hidden="true">→</span></a>
+                        <a href="{{ url_for('admin_offices') }}">Office Management <span aria-hidden="true">→</span></a>
+                        <a href="{{ url_for('admin_clearance') }}">Clearance Management <span aria-hidden="true">→</span></a>
+                        <a href="{{ url_for('admin_reports') }}">Reports <span aria-hidden="true">→</span></a>
+                    </nav>
+                </article>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

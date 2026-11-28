@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs | DNSC e-Clearance Hub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .audit-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .audit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .audit-header h1 {
+            margin: 0;
+        }
+
+        .audit-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .audit-table-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        .audit-table th,
+        .audit-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .audit-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .audit-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .audit-reason {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            min-width: 200px;
+            max-width: 400px;
+        }
+
+        .audit-empty {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .audit-count {
+            margin-bottom: 15px;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .audit-container {
+                padding: 10px;
+            }
+
+            .audit-header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-layout-body admin-page-body">
+{% include "partials/admin_sidebar.html" %}
+<div class="app-shell">
+    <header class="app-topbar">
+        <div><span class="topbar-title">Audit Logs</span><span class="topbar-breadcrumb">Home / Audit Logs</span></div>
+        <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>
+    </header>
+    <main class="app-content">
+        <section class="admin-page-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <div><h1>Audit Logs</h1><p>Review recorded activities within the clearance system.</p></div>
+        </section>
+        <section class="audit-container">
+
+    <p class="audit-count">
+        Showing the latest {{ logs|length }} audit record(s).
+        Maximum display: 200 records.
+    </p>
+
+    <div class="audit-table-wrapper" tabindex="0" role="region" aria-label="Audit log records">
+
+        {% if logs %}
+
+        <table class="audit-table">
+            <thead>
+                <tr>
+                    <th>Log ID</th>
+                    <th>Actor ID</th>
+                    <th>Action</th>
+                    <th>Student ID</th>
+                    <th>Office ID</th>
+                    <th>Details / Reason</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log[0] }}</td>
+                    <td>{{ log[1] if log[1] is not none else 'N/A' }}</td>
+                    <td>{{ log[2] }}</td>
+                    <td>{{ (log[3][:5] ~ '****' ~ log[3][-4:]) if log[3] and log[3]|length > 9 else ('****' if log[3] else 'N/A') }}</td>
+                    <td>{{ log[4] if log[4] is not none else 'N/A' }}</td>
+                    <td class="audit-reason">
+                        {{- log[5] if log[5] else 'No details provided' -}}
+                    </td>
+                    <td>
+                        {{ log[6] if log[6] else 'N/A' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="audit-empty">
+            <h3>No Audit Logs Found</h3>
+            <p>No recorded activities are currently available.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+        </section>
+    </main>
+</div>
+</body>
+</html>
+
