@@ -3300,3 +3300,177 @@ body.admin-page-body .account-register-card button.account-create-button:hover {
     border-color: #087a55 !important;
     color: #ffffff !important;
 }
+
+/* =========================================================
+   MOBILE SLIDE-OVER SIDEBAR DRAWER (<= 760px)
+   ========================================================= */
+.mobile-menu-trigger {
+    display: none;
+}
+
+.mobile-sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .app-topbar {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        padding: 12px 16px !important;
+    }
+
+    .mobile-menu-trigger {
+        display: inline-grid !important;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        border-radius: 9px;
+        border: 1px solid #cfe0d7;
+        background: #f3f9f6;
+        color: #123d2e;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .mobile-menu-trigger svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+    }
+
+    .app-sidebar,
+    body.sidebar-collapsed .app-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(295px, 84vw) !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        z-index: 1200 !important;
+        flex-direction: column !important;
+        overflow-y: auto !important;
+        transform: translateX(-100%) !important;
+        transition: transform 0.24s ease !important;
+        box-shadow: 8px 0 28px rgba(10, 36, 27, 0.28) !important;
+    }
+
+    body.mobile-sidebar-open .app-sidebar,
+    body.mobile-sidebar-open.sidebar-collapsed .app-sidebar {
+        transform: translateX(0) !important;
+    }
+
+    .app-sidebar .sidebar-brand,
+    body.sidebar-collapsed .app-sidebar .sidebar-brand {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        min-height: 76px !important;
+        padding: 14px 16px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+
+    .app-sidebar .sidebar-seal,
+    body.sidebar-collapsed .app-sidebar .sidebar-seal {
+        display: block !important;
+        width: 40px !important;
+        height: 40px !important;
+        flex: 0 0 40px !important;
+        border-radius: 50%;
+    }
+
+    .app-sidebar .sidebar-brand-copy,
+    body.sidebar-collapsed .app-sidebar .sidebar-brand-copy {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        clip-path: none !important;
+        white-space: nowrap !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .app-sidebar .sidebar-toggle,
+    body.sidebar-collapsed .app-sidebar .sidebar-toggle {
+        display: grid !important;
+        place-items: center !important;
+        margin-left: auto !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
+    }
+
+    .app-sidebar .sidebar-toggle svg,
+    body.sidebar-collapsed .app-sidebar .sidebar-toggle svg {
+        transform: none !important;
+    }
+
+    .app-sidebar .sidebar-nav,
+    body.sidebar-collapsed .app-sidebar .sidebar-nav {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        padding: 14px 12px !important;
+        width: 100% !important;
+    }
+
+    .app-sidebar .sidebar-nav a,
+    body.sidebar-collapsed .app-sidebar .sidebar-nav a,
+    .app-sidebar .sidebar-logout,
+    body.sidebar-collapsed .app-sidebar .sidebar-logout {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+        width: 100% !important;
+        max-width: none !important;
+        flex: 0 0 auto !important;
+        padding: 11px 14px !important;
+        min-height: 42px !important;
+        border-radius: 8px !important;
+        text-align: left !important;
+    }
+
+    .app-sidebar .sidebar-nav a > span,
+    body.sidebar-collapsed .app-sidebar .sidebar-nav a > span,
+    .app-sidebar .sidebar-logout > span,
+    body.sidebar-collapsed .app-sidebar .sidebar-logout > span {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        clip-path: none !important;
+        white-space: nowrap !important;
+    }
+
+    .app-sidebar .sidebar-logout,
+    body.sidebar-collapsed .app-sidebar .sidebar-logout {
+        margin: auto 12px 16px !important;
+        width: calc(100% - 24px) !important;
+    }
+
+    .mobile-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(9, 28, 21, 0.48);
+        z-index: 1150;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+    }
+
+    body.mobile-sidebar-open .mobile-sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
