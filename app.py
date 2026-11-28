@@ -557,10 +557,37 @@ def inject_topbar_notifications():
             "topbar_notifications": [],
         }
     user_key, role_label, items = _build_role_notifications()
+    topbar_avatar_url = None
+    if (session.get("role") or "").strip().lower() == "student":
+        raw_sid = str(session.get("student_id") or "").strip()
+        if raw_sid:
+            _conn = None
+            try:
+                _conn = database.get_connection()
+                with _conn.cursor() as _cur:
+                    _cur.execute(
+                        "SELECT avatar_filename FROM students WHERE UPPER(TRIM(student_id)) = %s",
+                        (raw_sid.upper(),),
+                    )
+                    _row = _cur.fetchone()
+                    if _row and _row[0]:
+                        _avatar_rel = f"uploads/avatars/{_row[0]}"
+                        if (Path(app.static_folder) / _avatar_rel).is_file():
+                            topbar_avatar_url = url_for("static", filename=_avatar_rel)
+            except Exception:
+                topbar_avatar_url = None
+            finally:
+                if _conn:
+                    try:
+                        _conn.close()
+                    except Exception:
+                        pass
+
     return {
         "topbar_notif_user_key": user_key,
         "topbar_notif_role_label": role_label,
         "topbar_notifications": items,
+        "topbar_avatar_url": topbar_avatar_url,
     }
 
 
@@ -1358,6 +1385,16 @@ def audit_logs():
 # STUDENT DASHBOARD
 # =========================
 
+def _is_valid_avatar_bytes(header: bytes, ext: str) -> bool:
+    if ext == "png":
+        return header.startswith(b"\x89PNG\r\n\x1a\n")
+    if ext in ("jpg", "jpeg"):
+        return header.startswith(b"\xff\xd8\xff")
+    if ext == "webp":
+        return len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP"
+    return False
+
+
 @app.route("/student/profile", methods=["GET", "POST"])
 @require_roles("student")
 def student_profile():
@@ -1370,72 +1407,82 @@ def student_profile():
         return redirect(url_for("dashboard"))
 
     student_id = session.get("student_id")
+    avatar_dir = Path(app.static_folder) / "uploads" / "avatars"
 
     if request.method == "POST":
-        import re as _re
-
-        email = (request.form.get("email") or "").strip()
-        phone_number = (request.form.get("phone_number") or "").strip()
-        section = (request.form.get("section") or "").strip().upper()
-        address = (request.form.get("address") or "").strip()
-        emergency_contact_name = (request.form.get("emergency_contact_name") or "").strip()
-        emergency_contact_phone = (request.form.get("emergency_contact_phone") or "").strip()
-        bio = (request.form.get("bio") or "").strip()
-
-        if email and (len(email) > 120 or not _re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email)):
-            flash("Please enter a valid email address.", "error")
-            return redirect(url_for("student_profile", edit="1"))
-
-        phone_pattern = _re.compile(r"^[0-9+()\-\s]{7,25}$")
-        if phone_number and not phone_pattern.match(phone_number):
-            flash("Please enter a valid mobile or contact number (7–25 digits/symbols).", "error")
-            return redirect(url_for("student_profile", edit="1"))
-
-        if emergency_contact_phone and not phone_pattern.match(emergency_contact_phone):
-            flash("Please enter a valid emergency contact number (7–25 digits/symbols).", "error")
-            return redirect(url_for("student_profile", edit="1"))
-
-        if len(section) > 40:
-            flash("Section/Block must be 40 characters or fewer.", "error")
-            return redirect(url_for("student_profile", edit="1"))
-
-        if len(address) > 250:
-            flash("Address must be 250 characters or fewer.", "error")
-            return redirect(url_for("student_profile", edit="1"))
-
-        if len(emergency_contact_name) > 100:
-            flash("Emergency contact name must be 100 characters or fewer.", "error")
-            return redirect(url_for("student_profile", edit="1"))
-
-        if len(bio) > 300:
-            flash("Additional notes must be 300 characters or fewer.", "error")
-            return redirect(url_for("student_profile", edit="1"))
-
+        action = (request.form.get("action") or "upload").strip().lower()
         conn = get_connection()
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    """
-                    UPDATE students
-                    SET email = %s,
-                        phone_number = %s,
-                        section = %s,
-                        address = %s,
-                        emergency_contact_name = %s,
-                        emergency_contact_phone = %s,
-                        bio = %s
-                    WHERE student_id = %s
-                    """,
-                    (
-                        email or None,
-                        phone_number or None,
-                        section or None,
-                        address or None,
-                        emergency_contact_name or None,
-                        emergency_contact_phone or None,
-                        bio or None,
-                        student_id,
-                    ),
+                    "SELECT avatar_filename FROM students WHERE student_id = %s",
+                    (student_id,),
+                )
+                current_row = cur.fetchone()
+                if not current_row:
+                    flash("Student profile not found.", "error")
+                    return redirect(url_for("student_dashboard"))
+
+                old_filename = current_row[0]
+
+                if action == "remove":
+                    cur.execute(
+                        "UPDATE students SET avatar_filename = NULL WHERE student_id = %s",
+                        (student_id,),
+                    )
+                    try:
+                        cur.execute(
+                            """
+                            INSERT INTO audit_logs (actor, action, student_id, reason)
+                            VALUES (%s, %s, %s, %s)
+                            """,
+                            (
+                                session.get("user_id"),
+                                "REMOVE_STUDENT_AVATAR",
+                                student_id,
+                                "Student removed profile avatar.",
+                            ),
+                        )
+                    except Exception:
+                        pass
+                    conn.commit()
+                    if old_filename:
+                        old_path = avatar_dir / old_filename
+                        if old_path.is_file():
+                            old_path.unlink(missing_ok=True)
+                    flash("Profile avatar removed.", "success")
+                    return redirect(url_for("student_profile"))
+
+                uploaded = request.files.get("avatar")
+                if not uploaded or not uploaded.filename:
+                    flash("Please choose an image file (PNG, JPG, or WebP) to upload.", "error")
+                    return redirect(url_for("student_profile"))
+
+                orig_name = uploaded.filename.strip()
+                ext = orig_name.rsplit(".", 1)[-1].lower() if "." in orig_name else ""
+                if ext not in ("png", "jpg", "jpeg", "webp"):
+                    flash("Invalid file format. Please upload a PNG, JPG, or WebP image.", "error")
+                    return redirect(url_for("student_profile"))
+
+                file_bytes = uploaded.read(2 * 1024 * 1024 + 1)
+                if not file_bytes:
+                    flash("The selected image file is empty.", "error")
+                    return redirect(url_for("student_profile"))
+                if len(file_bytes) > 2 * 1024 * 1024:
+                    flash("Avatar image must be 2 MB or smaller.", "error")
+                    return redirect(url_for("student_profile"))
+                if not _is_valid_avatar_bytes(file_bytes[:16], ext):
+                    flash("Invalid or corrupted image file. Please choose a valid PNG, JPG, or WebP image.", "error")
+                    return redirect(url_for("student_profile"))
+
+                avatar_dir.mkdir(parents=True, exist_ok=True)
+                safe_sid = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in str(student_id))
+                new_filename = f"{safe_sid}_{secrets.token_hex(6)}.{ext}"
+                (avatar_dir / new_filename).write_bytes(file_bytes)
+
+                cur.execute(
+                    "UPDATE students SET avatar_filename = %s WHERE student_id = %s",
+                    (new_filename, student_id),
                 )
                 try:
                     cur.execute(
@@ -1445,20 +1492,26 @@ def student_profile():
                         """,
                         (
                             session.get("user_id"),
-                            "UPDATE_STUDENT_PROFILE",
+                            "UPDATE_STUDENT_AVATAR",
                             student_id,
-                            "Student updated contact and supplementary profile details.",
+                            "Student updated profile avatar.",
                         ),
                     )
                 except Exception:
                     pass
-            conn.commit()
-            flash("Your profile details have been updated.", "success")
-            return redirect(url_for("student_profile"))
+                conn.commit()
+
+                if old_filename and old_filename != new_filename:
+                    old_path = avatar_dir / old_filename
+                    if old_path.is_file():
+                        old_path.unlink(missing_ok=True)
+
+                flash("Your profile avatar has been updated.", "success")
+                return redirect(url_for("student_profile"))
         except Exception:
             conn.rollback()
-            flash("Unable to update profile details right now. Please try again.", "error")
-            return redirect(url_for("student_profile", edit="1"))
+            flash("Unable to update your avatar right now. Please try again.", "error")
+            return redirect(url_for("student_profile"))
         finally:
             conn.close()
 
@@ -1467,9 +1520,7 @@ def student_profile():
         with conn.cursor() as cur:
             cur.execute("""
                 SELECT student_id, full_name, program, year_level,
-                       email, student_status, phone_number, section,
-                       address, emergency_contact_name,
-                       emergency_contact_phone, bio
+                       email, student_status, avatar_filename
                 FROM students
                 WHERE student_id = %s
             """, (student_id,))
@@ -1483,10 +1534,15 @@ def student_profile():
 
     full_name = (student[1] or "").strip()
     name_parts = full_name.split(" ", 1) if full_name else ["Student", ""]
+    avatar_url = None
+    if student[6]:
+        rel_path = f"uploads/avatars/{student[6]}"
+        if (Path(app.static_folder) / rel_path).is_file():
+            avatar_url = url_for("static", filename=rel_path)
+
     return render_template(
         "student_profile.html",
         username=session.get("username"),
-        edit_mode=(request.args.get("edit") == "1"),
         student={
             "student_id": student[0],
             "full_name": full_name,
@@ -1496,14 +1552,10 @@ def student_profile():
             "year_level": student[3],
             "email": student[4] or "",
             "student_status": student[5],
-            "phone_number": student[6] or "",
-            "section": student[7] or "",
-            "address": student[8] or "",
-            "emergency_contact_name": student[9] or "",
-            "emergency_contact_phone": student[10] or "",
-            "bio": student[11] or "",
+            "avatar_url": avatar_url,
         }
     )
+
 
 @app.route("/student/dashboard")
 @require_roles("student")

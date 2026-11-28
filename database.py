@@ -95,6 +95,7 @@ def _ensure_student_profile_columns(conn: sqlite3.Connection) -> None:
         ("emergency_contact_name", "TEXT"),
         ("emergency_contact_phone", "TEXT"),
         ("bio", "TEXT"),
+        ("avatar_filename", "TEXT"),
     )
     for col_name, col_type in extra_cols:
         if col_name not in existing_cols:

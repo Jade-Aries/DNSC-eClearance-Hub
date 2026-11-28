@@ -347,7 +347,7 @@
             </div>
             {% include "_notifications.html" %}
             <div class="topbar-user">
-                <span class="topbar-avatar">{{ clearance.student.full_name[0] if clearance.student.full_name else 'S' }}</span>
+                <span class="topbar-avatar">{% if topbar_avatar_url %}<img src="{{ topbar_avatar_url }}" alt="Student avatar">{% else %}{{ clearance.student.full_name[0] if clearance.student.full_name else 'S' }}{% endif %}</span>
                 <div>
                     <strong>{{ clearance.student.full_name }}</strong>
                     <small>Student</small>
