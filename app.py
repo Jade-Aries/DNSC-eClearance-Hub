@@ -1214,13 +1214,9 @@ def staff_dashboard():
             flash("Unable to retrieve office clearance records from the Hub API.", "error")
             return redirect(url_for("dashboard"))
 
-        if office_name == "Student Affairs":
-            student_result = api_client.get_students(size=100)
+        student_result = api_client.get_students(size=100)
 
-            if not student_result.get("success"):
-                flash("Unable to retrieve Registrar student records.", "error")
-                return redirect(url_for("dashboard"))
-
+        if student_result.get("success"):
             clearance_by_student = {
                 item["student_id"]: item
                 for item in clearance_result.get("data", [])
@@ -1244,10 +1240,9 @@ def staff_dashboard():
                     "program": item.get("program"),
                     "year_level": item.get("year_level"),
                     "status": clearance["status"] if clearance else "PENDING",
-                    "reason": clearance["reason"] if clearance else "",
+                    "reason": clearance["reason"] if clearance else "Awaiting office review.",
                     "updated_at": clearance["updated_at"] if clearance else None
                 })
-
         else:
             records = [
                 {
@@ -1778,7 +1773,7 @@ def user_management():
         )
 
         if account_type == "student":
-            username = request.form.get("student_id", "").strip()
+            username = normalize_student_id(request.form.get("student_id", ""))
 
         # =========================
         # COMMON VALIDATION
@@ -1867,9 +1862,9 @@ def user_management():
 
         if account_type == "student":
 
-            student_id = request.form.get(
-                "student_id", ""
-            ).strip()
+            student_id = normalize_student_id(
+                request.form.get("student_id", "")
+            )
             username = student_id
 
             program = request.form.get(
@@ -1997,6 +1992,7 @@ def user_management():
             # STUDENT MASTERLIST
             # =========================
 
+            norm_sid = normalize_student_id(student_id)
             cur.execute("""
                 INSERT INTO students (
                     student_id,
@@ -2009,9 +2005,14 @@ def user_management():
                 VALUES (%s, %s, %s, %s, %s, %s)
 
                 ON CONFLICT (student_id)
-                DO NOTHING
+                DO UPDATE SET
+                    full_name = EXCLUDED.full_name,
+                    program = EXCLUDED.program,
+                    year_level = EXCLUDED.year_level,
+                    email = EXCLUDED.email,
+                    student_status = 'ACTIVE'
             """, (
-                normalize_student_id(student_id),
+                norm_sid,
                 full_name,
                 normalize_program(program),
                 year_level,
@@ -2028,14 +2029,18 @@ def user_management():
                     username,
                     password_hash,
                     role,
-                    student_id
+                    student_id,
+                    first_name,
+                    last_name
                 )
-                VALUES (%s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s)
             """, (
-                username,
+                norm_sid,
                 password_hash,
                 "student",
-                student_id
+                norm_sid,
+                first_name,
+                last_name
             ))
 
             # =========================
@@ -2095,14 +2100,14 @@ def user_management():
 
         elif account_type == "staff":
 
-            office_id = request.form.get(
+            raw_office_id = request.form.get(
                 "office_id", ""
             ).strip()
 
-            if not office_id:
+            if not raw_office_id or not raw_office_id.isdigit():
 
                 flash(
-                    "Please select an office.",
+                    "Please select a valid office.",
                     "error"
                 )
 
@@ -2112,6 +2117,8 @@ def user_management():
                 return redirect(
                     url_for("user_management")
                 )
+
+            office_id = int(raw_office_id)
 
             # =========================
             # VERIFY OFFICE
@@ -2146,14 +2153,18 @@ def user_management():
                     username,
                     password_hash,
                     role,
-                    office_id
+                    office_id,
+                    first_name,
+                    last_name
                 )
-                VALUES (%s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s)
             """, (
                 username,
                 password_hash,
                 "staff",
-                office_id
+                office_id,
+                first_name,
+                last_name
             ))
 
             conn.commit()
