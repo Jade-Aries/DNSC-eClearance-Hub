@@ -1849,7 +1849,9 @@ def staff_dashboard():
                 "year_level": item.get("year_level"),
                 "status": clearance["status"] if clearance else "PENDING",
                 "reason": clearance["reason"] if clearance else "",
-                "updated_at": clearance["updated_at"] if clearance else None
+                "updated_at": clearance["updated_at"] if clearance else None,
+                "avatar_filename": item.get("avatar_filename"),
+                "avatar_url": item.get("avatar_url") or resolve_student_avatar_url(item.get("avatar_filename")),
             })
 
     else:
@@ -1914,6 +1916,10 @@ def staff_dashboard():
                 ]
 
     # Dashboard statistics.
+    for _rec in records:
+        if isinstance(_rec, dict) and not _rec.get("avatar_url"):
+            _rec["avatar_url"] = resolve_student_avatar_url(_rec.get("avatar_filename"))
+
     total_students = len(records)
 
     cleared_count = sum(
