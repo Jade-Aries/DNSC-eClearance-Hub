@@ -1,5 +1,5 @@
-from pathlib import Path
 from __future__ import annotations
+from pathlib import Path
 
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -191,6 +191,8 @@ class HubService:
                         "status": r[7],
                         "reason": r[8],
                         "updated_at": str(r[9]) if r[9] is not None else None,
+                        "avatar_filename": r[10] if len(r) > 10 else None,
+                        "avatar_url": _resolve_avatar_url(r[10] if len(r) > 10 else None),
                     }
                     for r in rows
                 ],
