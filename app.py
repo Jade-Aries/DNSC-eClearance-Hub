@@ -1932,6 +1932,33 @@ def staff_dashboard():
         if record["status"] == "HOLD"
     )
 
+    if records:
+        _av_conn = None
+        try:
+            _av_conn = database.get_connection()
+            with _av_conn.cursor() as _av_cur:
+                _av_cur.execute(
+                    "SELECT UPPER(TRIM(student_id)), avatar_filename FROM students WHERE avatar_filename IS NOT NULL AND TRIM(avatar_filename) <> ''"
+                )
+                _avatar_map = {
+                    str(r[0]): (r[1], resolve_student_avatar_url(r[1]))
+                    for r in (_av_cur.fetchall() or [])
+                    if r and r[0] and r[1]
+                }
+            for _rec in records:
+                if isinstance(_rec, dict):
+                    _sid_key = str(_rec.get("student_id") or "").strip().upper()
+                    if _sid_key in _avatar_map:
+                        _rec["avatar_filename"], _rec["avatar_url"] = _avatar_map[_sid_key]
+        except Exception:
+            pass
+        finally:
+            if _av_conn:
+                try:
+                    _av_conn.close()
+                except Exception:
+                    pass
+
     return render_template(
         "staff_dashboard.html",
         username=session.get("username"),
