@@ -16,7 +16,7 @@ from normalization import (
 load_dotenv()
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-DEFAULT_DATABASE_PATH = PROJECT_ROOT / "docufiles" / "DNSC_eClearance_Hub.sqlite3"
+DEFAULT_DATABASE_PATH = PROJECT_ROOT / "data" / "DNSC_eClearance_Hub.sqlite3"
 
 _LEGACY_TRIGGER_TABLES = (
     "app_users",
@@ -331,7 +331,7 @@ def _migrate_schema_integrity(conn: sqlite3.Connection) -> None:
 def get_connection():
     path = _database_path()
     conn = sqlite3.connect(
-        path.as_uri() + "?mode=rw",
+        path.as_uri() + "?mode=rwc",
         uri=True,
         timeout=30,
         factory=SQLiteConnection,

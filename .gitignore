@@ -1,7 +1,35 @@
+# Virtual environments & Python cache
 venv/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+
+# Environment variables & secrets
 .env
+.env.*
+!.env.example
+
+# SQLite databases (main files + WAL/SHM temp files)
+*.db
+*.sqlite
+*.sqlite3
 *.sqlite3-wal
 *.sqlite3-shm
-.pytest_cache/
+*.db-wal
+*.db-shm
+
+# Student import/export files in docufiles (keep folder structure if needed)
+docufiles/*.db
+docufiles/*.sqlite*
+docufiles/*.csv
+docufiles/*.xml
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Keep local papers private while tracking Render database
+docufiles/
+!data/DNSC_eClearance_Hub.sqlite3
