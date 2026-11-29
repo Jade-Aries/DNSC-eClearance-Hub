@@ -63,7 +63,8 @@ def _database_path():
     path = Path(configured_path) if configured_path else DEFAULT_DATABASE_PATH
     if not path.is_absolute():
         path = PROJECT_ROOT / path
-    return path.resolve(strict=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path.resolve(strict=False)
 
 
 def _existing_tables(conn: sqlite3.Connection) -> set[str]:
