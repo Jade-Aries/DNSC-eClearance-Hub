@@ -3,93 +3,335 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Import Management | DNSC e-Clearance Hub</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .import-banner-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: #ffffff;
+            border: 1px solid var(--dnsc-border, #d9e5de);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(18, 61, 46, 0.04);
+        }
+        .import-banner-actions p {
+            margin: 4px 0 0;
+            color: var(--dnsc-muted, #4b5563);
+            font-size: 0.92rem;
+        }
+        .import-card-flex {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .import-card-body {
+            flex: 1;
+        }
+        .import-status-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .import-status-ready {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .import-status-empty {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+        .import-upload-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #f8faf9;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+        }
+        .import-upload-box label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        .import-upload-box input[type="file"] {
+            width: 100%;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+        .import-upload-box input[type="file"]:last-child {
+            margin-bottom: 0;
+        }
+        .import-card-btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .import-console-panel {
+            margin-top: 24px;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            border: 1px solid #1e293b;
+        }
+        .import-console-panel h3 {
+            margin: 0 0 10px;
+            font-size: 0.95rem;
+            color: #38bdf8;
+        }
+        .import-console-panel pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .import-flash {
+            padding: 13px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 0.93rem;
+            font-weight: 600;
+        }
+        .import-flash-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .import-flash-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+    </style>
 </head>
 
 <body class="admin-layout-body">
 {% include "partials/admin_sidebar.html" %}
 <div class="app-shell">
     <header class="app-topbar">
-            <button type="button" class="mobile-menu-trigger" aria-label="Open navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        <div><span class="topbar-title">Imports</span><span class="topbar-breadcrumb">Home / Imports</span></div>
-        {% include "_notifications.html" %}
-            <div class="topbar-user"><span class="topbar-avatar">{{ username[0] if username else 'A' }}</span><div><strong>{{ username or 'Admin' }}</strong><small>Administrator</small></div></div>
-    </header>
-    <main class="app-content">
-    <section class="admin-page-heading">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
+        <button type="button" class="mobile-menu-trigger" aria-label="Open navigation menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <div>
-            <h1>Import Management</h1>
-            <p>Manage student and clearance-related data imports from participating offices.</p>
+            <span class="topbar-title">Imports</span>
+            <span class="topbar-breadcrumb">Home / Imports</span>
         </div>
-    </section>
-
-    <section class="admin-grid">
-
-        <!-- REGISTRAR -->
-        <div class="admin-card">
-            <h2>Registrar</h2>
-
-            <p>
-                Synchronize the official student masterlist
-                through the Registrar API.
-            </p>
-
-            <p><strong>Source:</strong> REST API / JSON</p>
-
-            <p><strong>Run:</strong> <code>python automation.py</code></p>
+        {% include "_notifications.html" %}
+        <div class="topbar-user">
+            <span class="topbar-avatar">{{ username[0] if username else 'A' }}</span>
+            <div>
+                <strong>{{ username or 'Admin' }}</strong>
+                <small>Administrator</small>
+            </div>
         </div>
+    </header>
 
-        <!-- LIBRARY -->
-        <div class="admin-card">
-            <h2>Library</h2>
+    <main class="app-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="import-flash {% if category == 'success' %}import-flash-success{% else %}import-flash-error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
-            <p>
-                Import library clearance records from
-                XML files.
-            </p>
+        <section class="admin-page-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
+            <div>
+                <h1>Import Management</h1>
+                <p>Manage student and clearance-related data imports from participating offices.</p>
+            </div>
+        </section>
 
-            <p><strong>Source:</strong> XML</p>
+        <!-- ONE-CLICK FULL AUTOMATION BAR -->
+        <section class="import-banner-actions" aria-label="Full automation runner">
+            <div>
+                <strong>Automated Batch Sync</strong>
+                <p>Run Registrar sync, drop-folder Library &amp; Accounting imports, and generate the Daily HOLD Report in one click.</p>
+            </div>
+            <form method="POST" action="{{ url_for('run_admin_import') }}" onsubmit="return handleImportSubmit(this, 'Running Full Automation...');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="target" value="automation">
+                <button type="submit" class="ui-btn ui-btn-primary">Run Full Automation</button>
+            </form>
+        </section>
 
-            <p><strong>Run:</strong> <code>python library_importer.py</code></p>
-        </div>
+        <section class="admin-grid">
 
-        <!-- ACCOUNTING -->
-        <div class="admin-card">
-            <h2>Accounting</h2>
+            <!-- REGISTRAR -->
+            <div class="admin-card import-card-flex">
+                <div class="import-card-body">
+                    <h2>Registrar</h2>
+                    <span class="import-status-pill import-status-ready">API Connected</span>
+                    <p>
+                        Synchronize the official student masterlist
+                        through the Registrar API.
+                    </p>
+                    <p><strong>Source:</strong> REST API / JSON</p>
+                </div>
 
-            <p>
-                Import student financial clearance
-                records from CSV files.
-            </p>
+                <form method="POST" action="{{ url_for('run_admin_import') }}" onsubmit="return handleImportSubmit(this, 'Syncing Registrar...');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target" value="registrar">
+                    <button type="submit" class="ui-btn ui-btn-primary import-card-btn">
+                        Sync Registrar Masterlist
+                    </button>
+                </form>
+            </div>
 
-            <p><strong>Source:</strong> CSV</p>
+            <!-- LIBRARY -->
+            <div class="admin-card import-card-flex">
+                <div class="import-card-body">
+                    <h2>Library</h2>
+                    {% if drop_status and drop_status.library_ready %}
+                        <span class="import-status-pill import-status-ready">Staged in drop_folder</span>
+                    {% else %}
+                        <span class="import-status-pill import-status-empty">Upload XML + Manifest</span>
+                    {% endif %}
+                    <p>
+                        Import library clearance records from
+                        XML files.
+                    </p>
+                    <p><strong>Source:</strong> XML + HMAC Manifest</p>
+                </div>
 
-            <p><strong>Run:</strong> <code>python accounting_importer.py</code></p>
-        </div>
+                <form method="POST" action="{{ url_for('run_admin_import') }}" enctype="multipart/form-data" onsubmit="return handleImportSubmit(this, 'Importing Library XML...');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target" value="library">
 
-        <!-- STUDENT AFFAIRS -->
-        <div class="admin-card">
-            <h2>Student Affairs</h2>
+                    <div class="import-upload-box">
+                        <label for="library_xml">XML File (optional if in drop_folder)</label>
+                        <input id="library_xml" type="file" name="data_file" accept=".xml">
 
-            <p>
-                Record and manage clearance information
-                submitted manually by authorized personnel.
-            </p>
+                        <label for="library_manifest">Manifest File (.manifest.json)</label>
+                        <input id="library_manifest" type="file" name="manifest_file" accept=".json">
+                    </div>
 
-            <p><strong>Source:</strong> Manual Entry</p>
+                    <button type="submit" class="ui-btn ui-btn-primary import-card-btn">
+                        Run Library Import
+                    </button>
+                </form>
+            </div>
 
-            <p>Available from the assigned staff dashboard.</p>
-        </div>
+            <!-- ACCOUNTING -->
+            <div class="admin-card import-card-flex">
+                <div class="import-card-body">
+                    <h2>Accounting</h2>
+                    {% if drop_status and drop_status.accounting_ready %}
+                        <span class="import-status-pill import-status-ready">Staged in drop_folder</span>
+                    {% else %}
+                        <span class="import-status-pill import-status-empty">Upload CSV + Manifest</span>
+                    {% endif %}
+                    <p>
+                        Import student financial clearance
+                        records from CSV files.
+                    </p>
+                    <p><strong>Source:</strong> CSV + HMAC Manifest</p>
+                </div>
 
-    </section>
+                <form method="POST" action="{{ url_for('run_admin_import') }}" enctype="multipart/form-data" onsubmit="return handleImportSubmit(this, 'Importing Accounting CSV...');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target" value="accounting">
 
-</main>
+                    <div class="import-upload-box">
+                        <label for="accounting_csv">CSV File (optional if in drop_folder)</label>
+                        <input id="accounting_csv" type="file" name="data_file" accept=".csv">
+
+                        <label for="accounting_manifest">Manifest File (.manifest.json)</label>
+                        <input id="accounting_manifest" type="file" name="manifest_file" accept=".json">
+                    </div>
+
+                    <button type="submit" class="ui-btn ui-btn-primary import-card-btn">
+                        Run Accounting Import
+                    </button>
+                </form>
+            </div>
+
+            <!-- STUDENT AFFAIRS -->
+            <div class="admin-card import-card-flex">
+                <div class="import-card-body">
+                    <h2>Student Affairs</h2>
+                    <span class="import-status-pill import-status-ready">Manual Entry</span>
+                    <p>
+                        Record and manage clearance information
+                        submitted manually by authorized personnel.
+                    </p>
+                    <p><strong>Source:</strong> Manual Entry</p>
+                    <p>Available from the assigned staff dashboard.</p>
+                </div>
+
+                <a href="{{ url_for('admin_clearance') }}" class="ui-btn ui-btn-outline import-card-btn">
+                    View Clearance Records
+                </a>
+            </div>
+
+        </section>
+
+        {% if last_import_output %}
+        <section class="import-console-panel" aria-label="Import execution output">
+            <h3>{{ last_import_title or 'Import Execution Output' }}</h3>
+            <pre>{{ last_import_output }}</pre>
+        </section>
+        {% endif %}
+
+        {% if recent_runs %}
+        <section class="admin-panel" style="margin-top: 24px;" aria-label="Recent import runs">
+            <h2>Recent Import Runs</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Filename</th>
+                        <th>Accepted</th>
+                        <th>Rejected</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for run in recent_runs %}
+                    <tr>
+                        <td><strong>{{ run[1]|upper }}</strong></td>
+                        <td>{{ run[2] }}</td>
+                        <td><span class="status-badge status-cleared">{{ run[3] }}</span></td>
+                        <td><span class="status-badge {% if run[4] > 0 %}status-hold{% else %}status-pending{% endif %}">{{ run[4] }}</span></td>
+                        <td>{{ run[5] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+    </main>
 </div>
+
+<script>
+function handleImportSubmit(form, loadingText) {
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = loadingText;
+    }
+    return true;
+}
+</script>
 </body>
 </html>
-```
