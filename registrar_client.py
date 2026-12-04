@@ -25,6 +25,9 @@ API_KEY = os.getenv("REGISTRAR_API_KEY")
 
 TIMEOUT = 10
 
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+REGISTRAR_FALLBACK_FILE = os.path.join(PROJECT_DIR, "registrar_students.json")
+
 
 # =========================
 # CUSTOM EXCEPTIONS
@@ -51,6 +54,31 @@ class RegistrarNotFoundError(RegistrarAPIError):
 
 
 # =========================
+# LOCAL JSON FALLBACK
+# =========================
+
+def _load_fallback_students():
+    """Load Registrar student records from registrar_students.json when the API is unreachable."""
+    if not os.path.exists(REGISTRAR_FALLBACK_FILE):
+        raise RegistrarConnectionError(
+            f"Registrar API unreachable and fallback file not found: {REGISTRAR_FALLBACK_FILE}"
+        )
+
+    with open(REGISTRAR_FALLBACK_FILE, "r", encoding="utf-8") as f:
+        payload = json.load(f)
+
+    if isinstance(payload, list):
+        return payload
+    if isinstance(payload, dict):
+        if isinstance(payload.get("data"), list):
+            return payload["data"]
+        if isinstance(payload.get("students"), list):
+            return payload["students"]
+
+    raise RegistrarAPIError("Invalid format in registrar_students.json fallback file.")
+
+
+# =========================
 # API REQUEST
 # =========================
 
@@ -67,8 +95,8 @@ def make_request(endpoint, params=None, authenticated=True):
     """
 
     if authenticated and not API_KEY:
-        raise RegistrarAPIError(
-            "REGISTRAR_API_KEY is missing from .env"
+        raise RegistrarConnectionError(
+            "REGISTRAR_API_KEY is missing from environment."
         )
 
     url = BASE_URL + endpoint
@@ -187,9 +215,15 @@ def get_student(student_id):
     if not student_id:
         raise ValueError("Student ID is required.")
 
-    return make_request(
-        f"/api/v1/students/{student_id}"
-    )
+    try:
+        return make_request(
+            f"/api/v1/students/{student_id}"
+        )
+    except RegistrarConnectionError:
+        for student in _load_fallback_students():
+            if str(student.get("student_id", "")).strip().upper() == str(student_id).strip().upper():
+                return {"success": True, "data": student}
+        raise RegistrarNotFoundError(f"Student {student_id} not found in fallback dataset.")
 
 
 # =========================
@@ -229,7 +263,8 @@ def get_all_students(size=20):
     """
     Retrieve all students from the Registrar API.
 
-    Automatically handles pagination.
+    Automatically handles pagination, and falls back to
+    registrar_students.json if the Registrar API is unreachable.
     """
 
     if not 1 <= size <= 20:
@@ -238,26 +273,30 @@ def get_all_students(size=20):
         )
 
     all_students = []
-
     page = 1
 
-    while True:
+    try:
+        while True:
 
-        result = get_students_page(
-            page=page,
-            size=size
-        )
+            result = get_students_page(
+                page=page,
+                size=size
+            )
 
-        students = result.get("data", [])
+            students = result.get("data", [])
 
-        all_students.extend(students)
+            all_students.extend(students)
 
-        if not result.get("has_next", False):
-            break
+            if not result.get("has_next", False):
+                break
 
-        page += 1
+            page += 1
 
-    return all_students
+        return all_students
+
+    except RegistrarConnectionError:
+        print("Registrar API unavailable; loading records from registrar_students.json fallback...")
+        return _load_fallback_students()
 
 
 # =========================

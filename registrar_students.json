@@ -440,6 +440,17 @@
       "year_level": 4,
       "email": "jose.aquino@dnsc.edu.ph",
       "status": "ENROLLED"
+    },
+    {
+      "student_id": "2026-12345",
+      "last_name": "Reyes",
+      "first_name": "Elena",
+      "middle_initial": "M",
+      "program_code": "IT",
+      "program_name": "Bachelor of Science in Information Technology",
+      "year_level": 2,
+      "email": "elena.reyes@dnsc.edu.ph",
+      "status": "ENROLLED"
     }
   ]
 }

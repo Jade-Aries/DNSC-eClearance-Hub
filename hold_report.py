@@ -44,6 +44,14 @@ def mask_student_id(student_id):
     return student_id
 
 
+def _format_timestamp(value):
+    if not value:
+        return ""
+    if hasattr(value, "strftime"):
+        return value.strftime("%Y-%m-%d %H:%M:%S")
+    return str(value).strip()
+
+
 # ============================================================
 # GENERATE DAILY HOLD REPORT
 # ============================================================
@@ -137,8 +145,7 @@ def generate_report():
                 hold_count,
                 mask_student_id(student_id),
                 full_name or "",
-                updated_at.strftime("%Y-%m-%d %H:%M:%S")
-                if updated_at else ""
+                _format_timestamp(updated_at)
             ])
 
     # Display report summary.
