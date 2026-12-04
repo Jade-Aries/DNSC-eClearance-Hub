@@ -1,4 +1,7 @@
 import os
+import smtplib
+from email.message import EmailMessage
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 import secrets
 from pathlib import Path
 
@@ -88,6 +91,129 @@ def public_base_url():
             return configured
 
     return request.host_url.rstrip("/")
+
+
+def send_student_account_email(
+    recipient_email: str,
+    full_name: str,
+    student_id: str,
+    program: str,
+    year_level: int,
+    login_url: str,
+) -> tuple[bool, str]:
+    """Send an account creation confirmation email to a newly registered student."""
+    smtp_host = os.getenv("SMTP_HOST", "").strip()
+    smtp_port = int(os.getenv("SMTP_PORT", "587").strip() or "587")
+    smtp_user = os.getenv("SMTP_USER", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "").replace(" ", "").strip()
+    sender_email = os.getenv("SMTP_FROM", smtp_user).strip()
+
+    if not smtp_host or not smtp_user or not smtp_password:
+        return False, "SMTP settings are not configured in .env."
+
+    msg = EmailMessage()
+    msg["Subject"] = "DNSC e-Clearance Hub - Your Student Account Has Been Created"
+    msg["From"] = f"DNSC e-Clearance Hub <{sender_email}>"
+    msg["To"] = recipient_email
+
+    msg.set_content(
+        f"Hello {full_name},\n\n"
+        f"Your student portal account on the DNSC e-Clearance Hub has been created by the administrator.\n\n"
+        f"Account Details:\n"
+        f"- Student ID (Username): {student_id}\n"
+        f"- Program: {program}\n"
+        f"- Year Level: {year_level}\n"
+        f"- Login Portal: https://dnsc-eclearance-hub-8vi3.onrender.com/\n\n"
+        f"Please sign in using your Student ID and the initial password provided by your administrator.\n\n"
+        f"Regards,\n"
+        f"DNSC e-Clearance Hub Administration"
+    )
+
+    try:
+        if smtp_port == 465:
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=15) as server:
+                server.login(smtp_user, smtp_password)
+                server.send_message(msg)
+        else:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+                server.login(smtp_user, smtp_password)
+                server.send_message(msg)
+        return True, "Sent"
+    except Exception as exc:
+        app.logger.exception("Failed to send student account creation email to %s", recipient_email)
+        return False, str(exc)
+
+
+def _password_reset_serializer() -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(app.secret_key, salt="dnsc-password-reset-v1")
+
+
+def generate_password_reset_token(user_id: int, password_hash: str) -> str:
+    """Create a 30-minute signed token that auto-invalidates after password change."""
+    payload = {"uid": int(user_id), "ph": (password_hash or "")[-16:]}
+    return _password_reset_serializer().dumps(payload)
+
+
+def verify_password_reset_token(token: str, max_age_seconds: int = 1800) -> dict | None:
+    try:
+        data = _password_reset_serializer().loads(token, max_age=max_age_seconds)
+        if isinstance(data, dict) and "uid" in data and "ph" in data:
+            return data
+    except (BadSignature, SignatureExpired):
+        return None
+    return None
+
+
+def send_password_reset_email(
+    recipient_email: str,
+    full_name: str,
+    username: str,
+    reset_url: str,
+) -> tuple[bool, str]:
+    """Send a password reset link to a student account's registered email."""
+    smtp_host = os.getenv("SMTP_HOST", "").strip()
+    smtp_port = int(os.getenv("SMTP_PORT", "587").strip() or "587")
+    smtp_user = os.getenv("SMTP_USER", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "").replace(" ", "").strip()
+    sender_email = os.getenv("SMTP_FROM", smtp_user).strip()
+
+    if not smtp_host or not smtp_user or not smtp_password:
+        return False, "SMTP settings are not configured in .env."
+
+    msg = EmailMessage()
+    msg["Subject"] = "DNSC e-Clearance Hub - Password Reset Request"
+    msg["From"] = f"DNSC e-Clearance Hub <{sender_email}>"
+    msg["To"] = recipient_email
+
+    msg.set_content(
+        f"Hello {full_name},\n\n"
+        f"We received a request to reset the password for your DNSC e-Clearance Hub account ({username}).\n\n"
+        f"Click the link below to set a new password (valid for 30 minutes):\n"
+        f"{reset_url}\n\n"
+        f"If you did not request a password reset, you can safely ignore this email—your password will remain unchanged.\n\n"
+        f"Regards,\n"
+        f"DNSC e-Clearance Hub Administration"
+    )
+
+    try:
+        if smtp_port == 465:
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=15) as server:
+                server.login(smtp_user, smtp_password)
+                server.send_message(msg)
+        else:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+                server.login(smtp_user, smtp_password)
+                server.send_message(msg)
+        return True, "Sent"
+    except Exception as exc:
+        app.logger.exception("Failed to send password reset email to %s", recipient_email)
+        return False, str(exc)
 
 
 # =========================
@@ -691,7 +817,6 @@ def student_clearance_qr():
     return response
 
 
-
 # =========================
 # PRINTABLE CLEARANCE SLIP
 # =========================
@@ -1071,7 +1196,7 @@ def home():
 
 
 # =========================
-# LOGIN
+# LOGIN & PASSWORD RESET
 # =========================
 
 @app.route("/help")
@@ -1165,6 +1290,136 @@ def login():
         )
 
     return render_template("login.html")
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        identifier = request.form.get("identifier", "").strip()
+
+        if not identifier:
+            flash("Please enter your Student ID or registered email address.", "error")
+            return render_template("forgot_password.html")
+
+        conn = get_connection()
+        cur = conn.cursor()
+        try:
+            normalized_sid = normalize_student_id(identifier)
+            cur.execute(
+                """
+                SELECT
+                    u.id,
+                    u.username,
+                    u.password_hash,
+                    COALESCE(NULLIF(TRIM(s.full_name), ''), TRIM(COALESCE(u.first_name, '') || ' ' || COALESCE(u.last_name, '')), u.username) AS display_name,
+                    s.email
+                FROM app_users u
+                LEFT JOIN students s
+                    ON UPPER(TRIM(s.student_id)) = UPPER(TRIM(COALESCE(u.student_id, '')))
+                WHERE (
+                    UPPER(TRIM(COALESCE(u.student_id, ''))) = %s
+                    OR LOWER(u.username) = LOWER(%s)
+                    OR LOWER(TRIM(COALESCE(s.email, ''))) = LOWER(%s)
+                )
+                LIMIT 1
+                """,
+                (normalized_sid, identifier, identifier),
+            )
+            account = cur.fetchone()
+        finally:
+            cur.close()
+            conn.close()
+
+        if account and account[4]:
+            user_id, username, pw_hash, display_name, recipient_email = account
+            token = generate_password_reset_token(user_id, pw_hash)
+            reset_url = public_base_url() + url_for("reset_password", token=token)
+            send_password_reset_email(
+                recipient_email=recipient_email,
+                full_name=display_name,
+                username=username,
+                reset_url=reset_url,
+            )
+
+        flash(
+            "If an account with a registered email matches your entry, a password reset link has been sent. Please check your inbox (and Spam folder).",
+            "success",
+        )
+        return redirect(url_for("login"))
+
+    return render_template("forgot_password.html")
+
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    token_data = verify_password_reset_token(token)
+    if not token_data:
+        flash("This password reset link is invalid or has expired. Please request a new one.", "error")
+        return redirect(url_for("forgot_password"))
+
+    conn = get_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            """
+            SELECT id, username, password_hash, student_id
+            FROM app_users
+            WHERE id = %s
+            """,
+            (token_data["uid"],),
+        )
+        user = cur.fetchone()
+
+        if not user or (user[2] or "")[-16:] != token_data["ph"]:
+            flash("This password reset link has already been used or is no longer valid.", "error")
+            return redirect(url_for("forgot_password"))
+
+        if request.method == "POST":
+            new_password = request.form.get("password", "")
+            confirm_password = request.form.get("confirm_password", "")
+
+            if not new_password or not confirm_password:
+                flash("Please enter and confirm your new password.", "error")
+                return render_template("reset_password.html", token=token, username=user[1])
+
+            if len(new_password) < 8:
+                flash("Password must contain at least 8 characters.", "error")
+                return render_template("reset_password.html", token=token, username=user[1])
+
+            if new_password != confirm_password:
+                flash("Passwords do not match.", "error")
+                return render_template("reset_password.html", token=token, username=user[1])
+
+            new_hash = generate_password_hash(new_password, method="pbkdf2:sha256")
+            cur.execute(
+                "UPDATE app_users SET password_hash = %s WHERE id = %s",
+                (new_hash, user[0]),
+            )
+
+            try:
+                cur.execute(
+                    """
+                    INSERT INTO audit_logs (actor, action, student_id, reason)
+                    VALUES (%s, %s, %s, %s)
+                    """,
+                    (
+                        user[0],
+                        "PASSWORD_RESET_COMPLETED",
+                        user[3],
+                        f"Password reset completed via email link for account {user[1]}.",
+                    ),
+                )
+            except Exception:
+                pass
+
+            conn.commit()
+            flash("Your password has been reset successfully. Please sign in with your new password.", "success")
+            return redirect(url_for("login"))
+
+        return render_template("reset_password.html", token=token, username=user[1])
+    finally:
+        cur.close()
+        conn.close()
 
 
 # =========================
@@ -1386,8 +1641,6 @@ def audit_logs():
 # STUDENT DASHBOARD
 # =========================
 
-
-
 def resolve_student_avatar_url(avatar_filename: str | None) -> str | None:
     cleaned = (avatar_filename or "").strip()
     if not cleaned:
@@ -1400,6 +1653,7 @@ def resolve_student_avatar_url(avatar_filename: str | None) -> str | None:
     if (static_root / rel_path).is_file():
         return url_for("static", filename=rel_path)
     return None
+
 
 def _is_valid_avatar_bytes(header: bytes, ext: str) -> bool:
     if ext == "png":
@@ -1971,7 +2225,6 @@ def staff_dashboard():
     )
 
 
-
 # =========================
 # STUDENT AFFAIRS MANUAL ENTRY
 # =========================
@@ -2053,6 +2306,7 @@ def create_manual_clearance():
     return redirect(url_for("staff_dashboard"))
 
 
+# =========================
 # UPDATE OFFICE CLEARANCE
 # =========================
 
@@ -2674,6 +2928,7 @@ def user_management():
             # =========================
 
             norm_sid = normalize_student_id(student_id)
+            norm_prog = normalize_program(program)
             cur.execute("""
                 INSERT INTO students (
                     student_id,
@@ -2695,7 +2950,7 @@ def user_management():
             """, (
                 norm_sid,
                 full_name,
-                normalize_program(program),
+                norm_prog,
                 year_level,
                 email,
                 normalize_student_status("ACTIVE")
@@ -2770,10 +3025,26 @@ def user_management():
 
             conn.commit()
 
-            flash(
-                "Student account created successfully!",
-                "success"
+            login_url = f"{public_base_url()}{url_for('login')}"
+            email_sent, email_status = send_student_account_email(
+                recipient_email=email,
+                full_name=full_name,
+                student_id=norm_sid,
+                program=norm_prog,
+                year_level=year_level,
+                login_url=login_url,
             )
+
+            if email_sent:
+                flash(
+                    f"Student account created successfully, and a confirmation email was sent to {email}.",
+                    "success"
+                )
+            else:
+                flash(
+                    f"Student account created successfully, but the email could not be sent ({email_status}).",
+                    "error"
+                )
 
         # =========================
         # STAFF REGISTRATION
@@ -2883,6 +3154,86 @@ def user_management():
 # IMPORT MANAGEMENT
 # =========================
 
+def _execute_web_importer(label, func, success_markers):
+    """Run an importer function in-process without blocking on terminal input()."""
+    import builtins
+    import traceback
+    from contextlib import redirect_stderr, redirect_stdout
+    from io import StringIO
+
+    output_buffer = StringIO()
+    original_input = builtins.input
+
+    try:
+        builtins.input = lambda prompt="": "IMPORT"
+        with redirect_stdout(output_buffer):
+            with redirect_stderr(output_buffer):
+                func()
+
+        output = output_buffer.getvalue().strip()
+        if any(marker in output for marker in success_markers):
+            return True, f"{label} completed successfully.", output
+
+        return (
+            False,
+            f"{label} did not complete. Check the execution log below for details.",
+            output,
+        )
+
+    except Exception as error:
+        output = output_buffer.getvalue().strip()
+        err_msg = str(error)
+        if "already been imported" in err_msg.lower():
+            return (
+                False,
+                f"{label} skipped: This file has already been imported previously.",
+                output or err_msg,
+            )
+        details = f"{output}\n{err_msg}\n{traceback.format_exc()}".strip()
+        return False, f"{label} failed: {err_msg}", details
+
+    finally:
+        builtins.input = original_input
+
+
+def _archive_drop_files(file_paths):
+    """Move processed drop_folder files into a timestamped archive directory."""
+    import shutil
+    from datetime import datetime
+
+    project_dir = os.path.dirname(os.path.abspath(__file__))
+    archive_dir = os.path.join(
+        project_dir, "archive", datetime.now().strftime("%Y%m%d_%H%M%S")
+    )
+    os.makedirs(archive_dir, exist_ok=True)
+
+    for path in file_paths:
+        if path and os.path.exists(path):
+            shutil.move(path, os.path.join(archive_dir, os.path.basename(path)))
+
+
+def _log_admin_import_audit(actor_id, office_id, action, reason):
+    """Record admin import activity in audit_logs."""
+    conn = None
+    try:
+        conn = get_connection()
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO audit_logs (actor, action, office_id, reason)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (actor_id, action, office_id, reason[:500]),
+            )
+        conn.commit()
+    except Exception:
+        if conn:
+            conn.rollback()
+    finally:
+        if conn:
+            conn.close()
+
+
 @app.route("/admin/imports")
 @require_roles("admin")
 def import_management():
@@ -2891,20 +3242,232 @@ def import_management():
         return redirect(url_for("login"))
 
     if session.get("role") != "admin":
+        flash("Access denied. Admin only.", "error")
+        return redirect(url_for("dashboard"))
 
-        flash(
-            "Access denied. Admin only.",
-            "error"
-        )
+    import accounting_importer
+    import library_importer
 
-        return redirect(
-            url_for("dashboard")
-        )
+    drop_status = {
+        "library_ready": (
+            os.path.exists(library_importer.LIBRARY_FILE)
+            and os.path.exists(library_importer.MANIFEST_FILE)
+        ),
+        "library_filename": os.path.basename(library_importer.LIBRARY_FILE),
+        "accounting_ready": (
+            os.path.exists(accounting_importer.ACCOUNTING_FILE)
+            and os.path.exists(accounting_importer.MANIFEST_FILE)
+        ),
+        "accounting_filename": os.path.basename(accounting_importer.ACCOUNTING_FILE),
+    }
+
+    recent_runs = []
+    conn = None
+    try:
+        conn = get_connection()
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, source, filename, accepted, rejected, created_at
+                FROM import_runs
+                ORDER BY created_at DESC, id DESC
+                LIMIT 10
+                """
+            )
+            recent_runs = cur.fetchall() or []
+    except Exception:
+        recent_runs = []
+    finally:
+        if conn:
+            conn.close()
+
+    last_import_output = session.pop("last_import_output", None)
+    last_import_title = session.pop("last_import_title", None)
 
     return render_template(
         "import_management.html",
-        username=session.get("username")
+        username=session.get("username"),
+        drop_status=drop_status,
+        recent_runs=recent_runs,
+        last_import_output=last_import_output,
+        last_import_title=last_import_title,
     )
+
+
+@app.route("/admin/imports/run", methods=["POST"])
+@require_roles("admin")
+def run_admin_import():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session.get("role") != "admin":
+        flash("Access denied. Admin only.", "error")
+        return redirect(url_for("dashboard"))
+
+    from werkzeug.utils import secure_filename
+
+    target = (request.form.get("target") or "").strip().lower()
+    project_dir = os.path.dirname(os.path.abspath(__file__))
+    drop_folder = os.path.join(project_dir, "drop_folder")
+    os.makedirs(drop_folder, exist_ok=True)
+
+    if target == "registrar":
+        import registrar_sync
+
+        success, message, output = _execute_web_importer(
+            "Registrar Synchronization",
+            registrar_sync.main,
+            ["IMPORT COMPLETED", "No new students to import."],
+        )
+        _log_admin_import_audit(
+            session.get("user_id"), 1, "ADMIN_REGISTRAR_SYNC", message
+        )
+        session["last_import_title"] = "Registrar Synchronization Log"
+        session["last_import_output"] = output
+        flash(message, "success" if success else "error")
+        return redirect(url_for("import_management"))
+
+    if target == "library":
+        import library_importer
+
+        data_file = request.files.get("data_file")
+        manifest_file = request.files.get("manifest_file")
+
+        orig_lib_file = library_importer.LIBRARY_FILE
+        orig_manifest_file = library_importer.MANIFEST_FILE
+        active_lib_file = orig_lib_file
+        active_manifest_file = orig_manifest_file
+
+        try:
+            if data_file and data_file.filename:
+                if not manifest_file or not manifest_file.filename:
+                    flash(
+                        "Please attach both the Library XML file and its .manifest.json file.",
+                        "error",
+                    )
+                    return redirect(url_for("import_management"))
+
+                safe_data_name = secure_filename(data_file.filename)
+                if not safe_data_name.lower().endswith(".xml"):
+                    flash("Library data file must be an .xml file.", "error")
+                    return redirect(url_for("import_management"))
+
+                active_lib_file = os.path.join(drop_folder, safe_data_name)
+                active_manifest_file = active_lib_file + ".manifest.json"
+                data_file.save(active_lib_file)
+                manifest_file.save(active_manifest_file)
+
+            if not os.path.exists(active_lib_file) or not os.path.exists(active_manifest_file):
+                flash(
+                    "No Library XML and manifest file found in drop_folder. Upload both files or place them in drop_folder first.",
+                    "error",
+                )
+                return redirect(url_for("import_management"))
+
+            library_importer.LIBRARY_FILE = active_lib_file
+            library_importer.MANIFEST_FILE = active_manifest_file
+
+            success, message, output = _execute_web_importer(
+                "Library XML Import",
+                library_importer.run_import,
+                ["LIBRARY IMPORT SUCCESSFUL"],
+            )
+
+            if success:
+                _archive_drop_files([active_lib_file, active_manifest_file])
+
+            _log_admin_import_audit(
+                session.get("user_id"), 2, "ADMIN_LIBRARY_IMPORT", message
+            )
+            session["last_import_title"] = "Library XML Import Log"
+            session["last_import_output"] = output
+            flash(message, "success" if success else "error")
+            return redirect(url_for("import_management"))
+
+        finally:
+            library_importer.LIBRARY_FILE = orig_lib_file
+            library_importer.MANIFEST_FILE = orig_manifest_file
+
+    if target == "accounting":
+        import accounting_importer
+
+        data_file = request.files.get("data_file")
+        manifest_file = request.files.get("manifest_file")
+
+        orig_acc_file = accounting_importer.ACCOUNTING_FILE
+        orig_manifest_file = accounting_importer.MANIFEST_FILE
+        active_acc_file = orig_acc_file
+        active_manifest_file = orig_manifest_file
+
+        try:
+            if data_file and data_file.filename:
+                if not manifest_file or not manifest_file.filename:
+                    flash(
+                        "Please attach both the Accounting CSV file and its .manifest.json file.",
+                        "error",
+                    )
+                    return redirect(url_for("import_management"))
+
+                safe_data_name = secure_filename(data_file.filename)
+                if not safe_data_name.lower().endswith(".csv"):
+                    flash("Accounting data file must be a .csv file.", "error")
+                    return redirect(url_for("import_management"))
+
+                active_acc_file = os.path.join(drop_folder, safe_data_name)
+                active_manifest_file = active_acc_file + ".manifest.json"
+                data_file.save(active_acc_file)
+                manifest_file.save(active_manifest_file)
+
+            if not os.path.exists(active_acc_file) or not os.path.exists(active_manifest_file):
+                flash(
+                    "No Accounting CSV and manifest file found in drop_folder. Upload both files or place them in drop_folder first.",
+                    "error",
+                )
+                return redirect(url_for("import_management"))
+
+            accounting_importer.ACCOUNTING_FILE = active_acc_file
+            accounting_importer.MANIFEST_FILE = active_manifest_file
+
+            success, message, output = _execute_web_importer(
+                "Accounting CSV Import",
+                accounting_importer.run_import,
+                ["ACCOUNTING IMPORT SUCCESSFUL", "IMPORT COMPLETED"],
+            )
+
+            if success:
+                _archive_drop_files([active_acc_file, active_manifest_file])
+
+            _log_admin_import_audit(
+                session.get("user_id"), 3, "ADMIN_ACCOUNTING_IMPORT", message
+            )
+            session["last_import_title"] = "Accounting CSV Import Log"
+            session["last_import_output"] = output
+            flash(message, "success" if success else "error")
+            return redirect(url_for("import_management"))
+
+        finally:
+            accounting_importer.ACCOUNTING_FILE = orig_acc_file
+            accounting_importer.MANIFEST_FILE = orig_manifest_file
+
+    if target == "automation":
+        import automation
+
+        success, message, output = _execute_web_importer(
+            "Full Automation Pipeline",
+            automation.main,
+            ["AUTOMATION FINISHED SUCCESSFULLY"],
+        )
+        _log_admin_import_audit(
+            session.get("user_id"), None, "ADMIN_FULL_AUTOMATION", message
+        )
+        session["last_import_title"] = "Full Automation Pipeline Log"
+        session["last_import_output"] = output
+        flash(message, "success" if success else "error")
+        return redirect(url_for("import_management"))
+
+    flash("Invalid import source selected.", "error")
+    return redirect(url_for("import_management"))
 
 
 # =========================
@@ -2937,4 +3500,3 @@ if __name__ == "__main__":
         port=int(os.getenv("PORT", "5000")),
         debug=os.getenv("FLASK_DEBUG", "0") == "1"
     )
-

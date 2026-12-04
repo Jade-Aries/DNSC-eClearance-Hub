@@ -67,3 +67,13 @@ from `/api/v1/reports/registrar?format=<csv|json|xml>`.
 ```powershell
 .\venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+## Project Team
+
+| Role | Member |
+| :--- | :--- |
+| **Project Lead / Solution Architect** | Red Laurence B. Tio |
+| **API Developer** | Tristan James Cabrera |
+| **Data Integration Engineer** | Jade Aries S. Gonzales |
+| **Security Engineer** | Rio Kate F. Mancia |
+| **Front-end / QA Developer** | Myka D. Maningo |
