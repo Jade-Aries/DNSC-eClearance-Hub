@@ -1,5 +1,8 @@
 import os
+import json
 import smtplib
+import urllib.error
+import urllib.request
 from email.message import EmailMessage
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 import secrets
@@ -93,41 +96,57 @@ def public_base_url():
     return request.host_url.rstrip("/")
 
 
-def send_student_account_email(
-    recipient_email: str,
-    full_name: str,
-    student_id: str,
-    program: str,
-    year_level: int,
-    login_url: str,
-) -> tuple[bool, str]:
-    """Send an account creation confirmation email to a newly registered student."""
+def _deliver_email(recipient_email: str, subject: str, text_body: str) -> tuple[bool, str]:
+    """Send an email via Brevo HTTPS API when BREVO_API_KEY is configured, else SMTP."""
+    brevo_api_key = os.getenv("BREVO_API_KEY", "").strip()
     smtp_host = os.getenv("SMTP_HOST", "").strip()
     smtp_port = int(os.getenv("SMTP_PORT", "587").strip() or "587")
     smtp_user = os.getenv("SMTP_USER", "").strip()
     smtp_password = os.getenv("SMTP_PASSWORD", "").replace(" ", "").strip()
-    sender_email = os.getenv("SMTP_FROM", smtp_user).strip()
+    sender_email = (os.getenv("SMTP_FROM") or smtp_user).strip()
+
+    if brevo_api_key:
+        if not sender_email:
+            return False, "SMTP_FROM is not configured for Brevo sender verification."
+
+        payload = json.dumps({
+            "sender": {"name": "DNSC e-Clearance Hub", "email": sender_email},
+            "to": [{"email": recipient_email}],
+            "subject": subject,
+            "textContent": text_body,
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=payload,
+            headers={
+                "accept": "application/json",
+                "api-key": brevo_api_key,
+                "content-type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if 200 <= resp.status < 300:
+                    return True, "Sent"
+                return False, f"Brevo API returned HTTP {resp.status}"
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", errors="ignore")
+            app.logger.error("Brevo API HTTP error (%s): %s", err.code, detail)
+            return False, f"Brevo API error ({err.code}): {detail}"
+        except Exception as exc:
+            app.logger.exception("Failed to send email via Brevo to %s", recipient_email)
+            return False, str(exc)
 
     if not smtp_host or not smtp_user or not smtp_password:
-        return False, "SMTP settings are not configured in .env."
+        return False, "Neither BREVO_API_KEY nor SMTP settings are configured."
 
     msg = EmailMessage()
-    msg["Subject"] = "DNSC e-Clearance Hub - Your Student Account Has Been Created"
+    msg["Subject"] = subject
     msg["From"] = f"DNSC e-Clearance Hub <{sender_email}>"
     msg["To"] = recipient_email
-
-    msg.set_content(
-        f"Hello {full_name},\n\n"
-        f"Your student portal account on the DNSC e-Clearance Hub has been created by the administrator.\n\n"
-        f"Account Details:\n"
-        f"- Student ID (Username): {student_id}\n"
-        f"- Program: {program}\n"
-        f"- Year Level: {year_level}\n"
-        f"- Login Portal: https://dnsc-eclearance-hub-8vi3.onrender.com/\n\n"
-        f"Please sign in using your Student ID and the initial password provided by your administrator.\n\n"
-        f"Regards,\n"
-        f"DNSC e-Clearance Hub Administration"
-    )
+    msg.set_content(text_body)
 
     try:
         if smtp_port == 465:
@@ -143,8 +162,37 @@ def send_student_account_email(
                 server.send_message(msg)
         return True, "Sent"
     except Exception as exc:
-        app.logger.exception("Failed to send student account creation email to %s", recipient_email)
+        app.logger.exception("Failed to send SMTP email to %s", recipient_email)
         return False, str(exc)
+
+
+def send_student_account_email(
+    recipient_email: str,
+    full_name: str,
+    student_id: str,
+    program: str,
+    year_level: int,
+    login_url: str,
+) -> tuple[bool, str]:
+    """Send an account creation confirmation email to a newly registered student."""
+    portal_url = login_url or "https://dnsc-eclearance-hub-8vi3.onrender.com/login"
+    body = (
+        f"Hello {full_name},\n\n"
+        f"Your student portal account on the DNSC e-Clearance Hub has been created by the administrator.\n\n"
+        f"Account Details:\n"
+        f"- Student ID (Username): {student_id}\n"
+        f"- Program: {program}\n"
+        f"- Year Level: {year_level}\n"
+        f"- Login Portal: {portal_url}\n\n"
+        f"Please sign in using your Student ID and the initial password provided by your administrator.\n\n"
+        f"Regards,\n"
+        f"DNSC e-Clearance Hub Administration"
+    )
+    return _deliver_email(
+        recipient_email=recipient_email,
+        subject="DNSC e-Clearance Hub - Your Student Account Has Been Created",
+        text_body=body,
+    )
 
 
 def _password_reset_serializer() -> URLSafeTimedSerializer:
@@ -174,21 +222,7 @@ def send_password_reset_email(
     reset_url: str,
 ) -> tuple[bool, str]:
     """Send a password reset link to a student account's registered email."""
-    smtp_host = os.getenv("SMTP_HOST", "").strip()
-    smtp_port = int(os.getenv("SMTP_PORT", "587").strip() or "587")
-    smtp_user = os.getenv("SMTP_USER", "").strip()
-    smtp_password = os.getenv("SMTP_PASSWORD", "").replace(" ", "").strip()
-    sender_email = os.getenv("SMTP_FROM", smtp_user).strip()
-
-    if not smtp_host or not smtp_user or not smtp_password:
-        return False, "SMTP settings are not configured in .env."
-
-    msg = EmailMessage()
-    msg["Subject"] = "DNSC e-Clearance Hub - Password Reset Request"
-    msg["From"] = f"DNSC e-Clearance Hub <{sender_email}>"
-    msg["To"] = recipient_email
-
-    msg.set_content(
+    body = (
         f"Hello {full_name},\n\n"
         f"We received a request to reset the password for your DNSC e-Clearance Hub account ({username}).\n\n"
         f"Click the link below to set a new password (valid for 30 minutes):\n"
@@ -197,23 +231,11 @@ def send_password_reset_email(
         f"Regards,\n"
         f"DNSC e-Clearance Hub Administration"
     )
-
-    try:
-        if smtp_port == 465:
-            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=15) as server:
-                server.login(smtp_user, smtp_password)
-                server.send_message(msg)
-        else:
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-                server.login(smtp_user, smtp_password)
-                server.send_message(msg)
-        return True, "Sent"
-    except Exception as exc:
-        app.logger.exception("Failed to send password reset email to %s", recipient_email)
-        return False, str(exc)
+    return _deliver_email(
+        recipient_email=recipient_email,
+        subject="DNSC e-Clearance Hub - Password Reset Request",
+        text_body=body,
+    )
 
 
 # =========================
